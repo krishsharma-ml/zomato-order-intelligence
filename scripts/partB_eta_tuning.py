@@ -51,3 +51,4 @@ write_section("tuning", "## Tuning\n\n"
               "A randomised search with 25 sampled configurations (RandomizedSearchCV, 5-fold CV, seed 42) was used for XGBoost.\n\n"
               f"Best XGBoost configuration: {best}; CV RMSE {cv_m:.4f}; validation RMSE {val:.4f}.\n\n"
               "Five best sampled configurations:\n\n" + md(res) + "\n")
+              

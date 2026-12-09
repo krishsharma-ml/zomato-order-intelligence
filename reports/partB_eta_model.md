@@ -208,6 +208,7 @@ Five best sampled configurations:
 <!-- END tuning -->
 
 <!-- BEGIN final -->
+
 ## Final model, test results and error analysis
 
 Chosen by lowest cross-validated RMSE: **Lasso** with parameters {'alpha': 0.01}.
@@ -265,3 +266,6 @@ Yes it does grow . The RMSE is 4.35 minutes for short trips (up to 3 km), 4.95 f
 
 # Limitations
 The model is least reliable for orders where the distance is missing (91 test orders, RMSE 14.17). There the distance had to be filled with the training median and distance is the strongest feature, so those predictions are about as bad as the baseline. The app should either always capture distance or show a wide range when it is missing. Also this data is synthetic, so real-world results could be different.
+
+## Feature pipeline notes
+The restaurant frequency counts which is rest_freq are computed once from the whole training set and stored inside the first step of the saved pipeline, build_features. They use no target values, so computing them once on the whole training set does not leak anything. For the linear models I used drop="first" dummies. The design matrix including the intercept has 32 columns and rank 32, so it is full rank and the coefficients can be interpreted.
