@@ -188,4 +188,80 @@ The random forest had an out-of-bag R2 of 0.8378 and an R2 of 0.8349 on the 20% 
 # Feature importance
 Distance is the top feature in both rankings (impurity importance 0.70, and the error grows by 10.2 minutes of RMSE when it is shuffled). The restaurant's average prep time is second in both. Then comes weather, shown as the weather_clear column because the tree models use full one-hot encoding. Fourth and fifth place swap between rider_load and is_peak. The rankings can disagree because impurity importance is computed on training data and tends to favour features with many split points, while permutation importance shuffles one feature on held-out data and measures how much the error grows. Correlated features can also share importance between them.
 
+<!-- BEGIN tuning -->
+## Tuning
 
+Exhaustive grid search (GridSearchCV, 5-fold) was used for Ridge, Lasso and ElasticNet (see above). A randomised search with 25 sampled configurations (RandomizedSearchCV, 5-fold CV, seed 42) was used for XGBoost.
+
+Best XGBoost configuration: {'colsample_bytree': 0.8832, 'learning_rate': 0.0237, 'max_depth': 3, 'min_child_weight': 8, 'n_estimators': 591, 'subsample': 0.9754, 'random_state': 42, 'n_jobs': -1}; CV RMSE 5.5216; validation RMSE 5.5056.
+
+Five best sampled configurations:
+
+| colsample_bytree | learning_rate | max_depth | min_child_weight | n_estimators | subsample | cv_rmse_mean |
+|---|---|---|---|---|---|---|
+| 0.8832 | 0.0237 | 3 | 8 | 591 | 0.9754 | 5.5216 |
+| 0.9522 | 0.1324 | 2 | 5 | 233 | 0.7826 | 5.5285 |
+| 0.9400 | 0.1009 | 2 | 7 | 506 | 0.8675 | 5.5318 |
+| 0.9161 | 0.1291 | 3 | 7 | 140 | 0.9660 | 5.5412 |
+| 0.6162 | 0.1479 | 3 | 3 | 162 | 0.9583 | 5.5439 |
+
+<!-- END tuning -->
+
+<!-- BEGIN final -->
+## Final model, test results and error analysis
+
+Chosen by lowest cross-validated RMSE: **Lasso** with parameters {'alpha': 0.01}.
+
+- Baseline (training mean) test RMSE: 14.7496 minutes
+- Final model test RMSE: 5.5786; MAE 4.1444; R2 0.8569 (FINAL row of the experiment log)
+- Reduction against the baseline: 62.2% (target: at least 30%): met
+- Validation RMSE of the chosen configuration (fit on the 80% part): 5.4145
+
+Residual = actual minus predicted.
+
+### Overall
+
+| segment | n | residual_mean | residual_std | rmse |
+|---|---|---|---|---|
+| all test orders | 2392 | 0.0065 | 5.5797 | 5.5786 |
+
+### By city
+
+| segment | n | residual_mean | residual_std | rmse |
+|---|---|---|---|---|
+| Bengaluru | 518 | 0.0112 | 5.2899 | 5.2848 |
+| Delhi | 450 | 0.1565 | 5.4834 | 5.4796 |
+| Hyderabad | 426 | -0.0626 | 5.4307 | 5.4246 |
+| Mumbai | 525 | 0.1914 | 5.4289 | 5.4271 |
+| Pune | 473 | -0.2842 | 6.2478 | 6.2477 |
+
+### By distance band (cut points 3 km and 6 km)
+
+| segment | n | residual_mean | residual_std | rmse |
+|---|---|---|---|---|
+| short (<=3 km) | 950 | -0.0341 | 4.3490 | 4.3468 |
+| medium (3-6 km) | 866 | -0.0737 | 4.9477 | 4.9454 |
+| long (>6 km) | 485 | -0.0659 | 5.9310 | 5.9252 |
+| distance missing | 91 | 1.5804 | 14.1641 | 14.1744 |
+
+### Artefact
+
+`models/eta_pipeline.joblib`, 0.00 MB, SHA-256: `43c4d622bf7814cd5fa42683ca655d7227f7aba2191eeccae561c8a3b9e659d5`. A model file must never be loaded from an untrusted source, because loading a pickle can run code.
+
+<!-- END final -->
+
+
+## My notes on the final ETA model
+
+# Choosing the model
+I chose the final model only by cross-validated RMSE and did not look at the test set. Lasso (alpha = 0.01) had the lowest CV RMSE (5.42). The tuned XGBoost from the randomised search with 25 configurations was slightly worse (5.52). And so the simple linear model won while it is also easy to explain and its file is tiny.
+
+# Result in plain words
+On the test set the final model has an RMSE of 5.58 minutes, so a typical estimate is off by about 5.6 minutes. Predicting the average for every order gives 14.75 minutes, so my model is 62.2% better and the 30% target is met. And the R2 is 0.857.
+
+# Does the error grow with distance?
+Yes it does grow . The RMSE is 4.35 minutes for short trips (up to 3 km), 4.95 for medium trips (3 to 6 km) and 
+5.93 for long trips (over 6 km). So the app should show a time range for longer trips, for example "40 to 50 minutes", and not one exact number.
+
+# Limitations
+The model is least reliable for orders where the distance is missing (91 test orders, RMSE 14.17). There the distance had to be filled with the training median and distance is the strongest feature, so those predictions are about as bad as the baseline. The app should either always capture distance or show a wide range when it is missing. Also this data is synthetic, so real-world results could be different.
