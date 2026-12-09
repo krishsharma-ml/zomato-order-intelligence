@@ -15,3 +15,8 @@ knn_k25,KNeighborsRegressor,6562cc15e32b27fb224cf0a0f5969257d14c6c5bbd044721afbd
 knn_k27,KNeighborsRegressor,6562cc15e32b27fb224cf0a0f5969257d14c6c5bbd044721afbdfeaa6167a411,"{""n_neighbors"": 27}",7.3246,0.2709,7.1124,,,,"scaled features, full one-hot"
 knn_k29,KNeighborsRegressor,6562cc15e32b27fb224cf0a0f5969257d14c6c5bbd044721afbdfeaa6167a411,"{""n_neighbors"": 29}",7.34,0.2692,7.1342,,,,"scaled features, full one-hot"
 knn_k31,KNeighborsRegressor,6562cc15e32b27fb224cf0a0f5969257d14c6c5bbd044721afbdfeaa6167a411,"{""n_neighbors"": 31}",7.3483,0.2676,7.142,,,,"scaled features, full one-hot"
+ridge_01,Ridge,6562cc15e32b27fb224cf0a0f5969257d14c6c5bbd044721afbdfeaa6167a411,"{""alpha"": 1.0}",5.424,0.1728,5.4224,,,,"grid search, drop='first' dummies"
+lasso_01,Lasso,6562cc15e32b27fb224cf0a0f5969257d14c6c5bbd044721afbdfeaa6167a411,"{""alpha"": 0.01}",5.4194,0.1738,5.4145,,,,"grid search, drop='first' dummies"
+elasticnet_01,ElasticNet,6562cc15e32b27fb224cf0a0f5969257d14c6c5bbd044721afbdfeaa6167a411,"{""alpha"": 0.0031622776601683794, ""l1_ratio"": 0.8}",5.4224,0.1743,5.4178,,,,"grid search, drop='first' dummies"
+rf_01,RandomForestRegressor,6562cc15e32b27fb224cf0a0f5969257d14c6c5bbd044721afbdfeaa6167a411,"{""min_samples_leaf"": 10, ""n_estimators"": 200, ""n_jobs"": -1, ""random_state"": 42}",5.8537,0.1549,5.8141,,,,oob_r2=0.8378; min_samples_leaf=10 keeps the saved file small
+xgb_01,XGBRegressor,6562cc15e32b27fb224cf0a0f5969257d14c6c5bbd044721afbdfeaa6167a411,"{""colsample_bytree"": 0.8, ""learning_rate"": 0.05, ""max_depth"": 4, ""n_estimators"": 180, ""n_jobs"": -1, ""random_state"": 42, ""subsample"": 0.8}",5.5466,0.1785,5.5228,,,,"early stopping on the ETA validation split, best_iteration=179"
