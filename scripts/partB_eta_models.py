@@ -68,6 +68,3 @@ print("best k by CV:", int(best["k"]), "cv_rmse:", round(best["cv_rmse_mean"], 4
 write_section("knn", "## k-nearest neighbours: choosing k\n\n"
               "Odd k from 3 to 31, 5-fold cross-validation on the training set (shuffle, seed 42).\n\n"
               + md(knn_df) + f"\n\nBest k by mean CV RMSE: {int(best['k'])}.\n")
-              \
-
-
