@@ -1,0 +1,7 @@
+{
+ "threshold": 0.11,
+ "chosen_approach": "a) logistic regression, default",
+ "fn_cost_inr": 120,
+ "fp_cost_inr": 15,
+ "oof_cost_per_1000_at_threshold": 5681.44
+}

@@ -106,3 +106,126 @@ Folds: StratifiedKFold(n_splits=5, shuffle=True, random_state=42), the same for 
 Best by mean cross-validated PR-AUC: **a) logistic regression, default** (0.2650). Gap to the second best: 0.0007; fold standard deviation of the best: 0.0352. The two best means differ by less than one fold standard deviation, so this is a near-tie; the stated criterion still picks the highest mean.
 
 <!-- END comparison -->
+
+<!-- BEGIN tree -->
+## Decision tree and pruning
+
+| tree | depth | leaves | train_pr_auc | test_pr_auc | train_test_gap |
+|---|---|---|---|---|---|
+| unpruned (no depth limit) | 23 | 751 | 1.0000 | 0.0855 | 0.9145 |
+| pruned (max_depth=4, min_samples_leaf=40) | 4 | 16 | 0.2145 | 0.2150 | -0.0005 |
+
+Root node Gini impurity by hand: 1 - (p0^2 + p1^2) with p1 = 0.0654 gives 0.122292; the library reports 0.122292. They are equal within 1e-9 (asserted).
+
+Pruned tree rules (depth at most 4):
+
+```text
+|--- num__distance_km <= 1.52
+|   |--- cat__payment_mode_cod <= 0.50
+|   |   |--- num__order_value_inr <= 0.02
+|   |   |   |--- num__rider_load <= 0.36
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__rider_load >  0.36
+|   |   |   |   |--- class: 0
+|   |   |--- num__order_value_inr >  0.02
+|   |   |   |--- num__rider_load <= 1.07
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__rider_load >  1.07
+|   |   |   |   |--- class: 0
+|   |--- cat__payment_mode_cod >  0.50
+|   |   |--- num__rider_load <= 1.78
+|   |   |   |--- num__order_value_inr <= 0.05
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__order_value_inr >  0.05
+|   |   |   |   |--- class: 0
+|   |   |--- num__rider_load >  1.78
+|   |   |   |--- num__order_value_inr <= -0.10
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__order_value_inr >  -0.10
+|   |   |   |   |--- class: 1
+|--- num__distance_km >  1.52
+|   |--- num__rider_load <= 0.36
+|   |   |--- cat__payment_mode_cod <= 0.50
+|   |   |   |--- num__order_value_inr <= -0.00
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__order_value_inr >  -0.00
+|   |   |   |   |--- class: 0
+|   |   |--- cat__payment_mode_cod >  0.50
+|   |   |   |--- num__order_value_inr <= -0.16
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__order_value_inr >  -0.16
+|   |   |   |   |--- class: 0
+|   |--- num__rider_load >  0.36
+|   |   |--- num__order_value_inr <= -0.16
+|   |   |   |--- num__distance_km <= 2.22
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__distance_km >  2.22
+|   |   |   |   |--- class: 0
+|   |   |--- num__order_value_inr >  -0.16
+|   |   |   |--- num__hour <= -0.76
+|   |   |   |   |--- class: 0
+|   |   |   |--- num__hour >  -0.76
+|   |   |   |   |--- class: 0
+```
+
+<!-- END tree -->
+
+<!-- BEGIN threshold -->
+## Threshold chosen by business cost
+
+Model: a) logistic regression, default. Cost per 1,000 orders = (120 x false negatives + 15 x false positives) / orders x 1000. Thresholds 0.05 to 0.95 in steps of 0.01 were swept on out-of-fold training predictions (5 stratified folds). Chosen threshold: **0.11** (saved in models/cancel_threshold.json). Every fifth value of the sweep:
+
+| threshold | oof_cost_inr_per_1000 |
+|---|---|
+| 0.0500 | 6905.8319 |
+| 0.1000 | 5698.6831 |
+| 0.1100 | 5681.4381 |
+| 0.1500 | 5883.6747 |
+| 0.2000 | 6233.2776 |
+| 0.2500 | 6408.8629 |
+| 0.3000 | 6684.7826 |
+| 0.3500 | 7023.4114 |
+| 0.4000 | 7191.1580 |
+| 0.4500 | 7325.9824 |
+| 0.5000 | 7503.1355 |
+| 0.5500 | 7639.5276 |
+| 0.6000 | 7697.5334 |
+| 0.6500 | 7761.8102 |
+| 0.7000 | 7794.7324 |
+| 0.7500 | 7805.7065 |
+| 0.8000 | 7815.1129 |
+| 0.8500 | 7813.5452 |
+| 0.9000 | 7826.0870 |
+| 0.9500 | 7851.1706 |
+
+Test set, evaluated once with the fixed threshold:
+
+| threshold | cost_inr_per_1000 | recall | precision | tn | fp | fn | tp |
+|---|---|---|---|---|---|---|---|
+| 0.1100 | 5392.9766 | 0.5541 | 0.2248 | 1935 | 300 | 70 | 87 |
+| 0.5000 | 7217.8094 | 0.0892 | 0.6667 | 2228 | 7 | 143 | 14 |
+
+For comparison, flagging no order costs 7876 and flagging every order costs 14015 INR per 1,000 test orders.
+
+Saved pipeline: `models/cancel_pipeline.joblib`, 0.00 MB, SHA-256 `d3826f7e87b3f5dd56c672dd6b7cfe06059697c5de09748e79d2815edef76490`.
+
+<!-- END threshold -->
+
+
+### My notes on the five-approach comparison
+
+The default logistic regression had the best mean cross-validated PR-AUC: 0.2650, so I picked it by the stated rule. But XGBoost was almost the same that is 0.2643. The gap is 0.0007 while one fold standard deviation is about 0.035 and so this is a near-tie and the ranking is not really decisive.
+All five approaches have a similar ROC-AUC which is about 0.775 and so they rank orders about equally well. The real difference is the precision and recall at the 0.5 cut-off. The default model rarely flags an order (recall 0.05, precision 0.51). Class weights, SMOTE, the weighted random forest and scale_pos_weight all flag many more orders which is why  recall rises to 0.54 to 0.69 and precision drops to 0.15 to 0.20. They only move the operating point, and the threshold step will do that more directly using the business costs.
+SMOTE creates synthetic cancelled orders by interpolating between real ones. I used it as a step of an imblearn pipeline, so it only runs on the training part of each fold. If it ran before the split, copies of validation orders would leak into training and the scores would look better than they really are.
+
+
+## My notes on the tree and the threshold
+
+### Decision tree
+The unpruned tree grew to depth 23 with 751 leaves. It scored a PR-AUC of 1.000 on the training set but only 0.085 on the test set, so it memorised the training orders and is a very bad model on new orders. The pruned tree (max depth 4, at least 40 orders per leaf) has train and test PR-AUC of 0.2145 and 0.2150, so the gap disappeared. The numbers in the printed rules are standardised values because the features were scaled. Only one leaf predicts a cancellation: short distance, cash on delivery, a busy rider and a bigger order.
+
+### Threshold
+I chose the threshold from out-of-fold predictions on the training set only, which gave 0.11. This is far below 0.5 because the costs are not equal. A missed cancellation costs INR 120 and a needless call costs INR 15, so it is worth flagging an order once its cancel probability is above about 15 / (120 + 15) = 0.11.
+
+### What it means for the business
+On the test set the cost per 1,000 orders is INR 5,393 at the chosen threshold, against 7,218 at 0.5 and 7,876 if no order is flagged. So the cost threshold saves about INR 1,825 per 1,000 orders compared with 0.5. At 0.11 the model catches 87 of the 157 cancellations (recall 0.55), and the price is 300 needless confirmation calls (precision 0.22).
