@@ -89,3 +89,20 @@ The default logistic regression has precision 0.667 but recall of only 0.089, so
 
 ### Probability vs class
 The model outputs a probability and the class label comes from comparing it with a threshold which is  0.5 by default. Three real cancellations had probabilities of 0.48, 0.45 and 0.44, so the label said "not cancelled" even though the model was fairly worried about them. Two other orders had probabilities of 0.84 and 0.75 and were correctly flagged. This is why I will pick the threshold by cost and not use 0.5.
+
+<!-- BEGIN comparison -->
+## Five-approach comparison (stratified 5-fold CV on the training set)
+
+Folds: StratifiedKFold(n_splits=5, shuffle=True, random_state=42), the same for every approach. Precision, recall and F1 are at the default 0.5 threshold. For approach (c) SMOTE is a step of an imblearn Pipeline, so it only oversamples the training part of each fold; the validation fold is never oversampled. XGBoost uses scale_pos_weight = 14.28 (negatives / positives).
+
+| approach | precision | recall | f1 | pr_auc | pr_auc_fold_std | roc_auc |
+|---|---|---|---|---|---|---|
+| a) logistic regression, default | 0.5121 | 0.0511 | 0.0926 | 0.2650 | 0.0352 | 0.7788 |
+| b) logistic regression, class weights | 0.1526 | 0.6854 | 0.2495 | 0.2524 | 0.0298 | 0.7766 |
+| c) logistic regression + SMOTE (inside folds) | 0.1541 | 0.6854 | 0.2515 | 0.2544 | 0.0324 | 0.7751 |
+| d) random forest, class weights | 0.2035 | 0.5416 | 0.2954 | 0.2543 | 0.0336 | 0.7752 |
+| e) XGBoost, scale_pos_weight | 0.1730 | 0.6151 | 0.2700 | 0.2643 | 0.0300 | 0.7725 |
+
+Best by mean cross-validated PR-AUC: **a) logistic regression, default** (0.2650). Gap to the second best: 0.0007; fold standard deviation of the best: 0.0352. The two best means differ by less than one fold standard deviation, so this is a near-tie; the stated criterion still picks the highest mean.
+
+<!-- END comparison -->
