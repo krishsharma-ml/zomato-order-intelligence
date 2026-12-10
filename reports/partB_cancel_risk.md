@@ -229,3 +229,59 @@ I chose the threshold from out-of-fold predictions on the training set only, whi
 
 ### What it means for the business
 On the test set the cost per 1,000 orders is INR 5,393 at the chosen threshold, against 7,218 at 0.5 and 7,876 if no order is flagged. So the cost threshold saves about INR 1,825 per 1,000 orders compared with 0.5. At 0.11 the model catches 87 of the 157 cancellations (recall 0.55), and the price is 300 needless confirmation calls (precision 0.22).
+
+<!-- BEGIN shap -->
+## SHAP explanations (XGBoost, tree explainer)
+
+XGBoost with scale_pos_weight was fitted on the training set for this task only (the logistic regression is the model that is saved and served). SHAP values are in log-odds units on the raw model output; positive values push towards cancellation.
+
+### Global importance: five features with the highest mean absolute SHAP value (test set)
+
+| rank | feature | mean_abs_shap |
+|---|---|---|
+| 1 | num__rider_load | 0.5173 |
+| 2 | num__order_value_inr | 0.4660 |
+| 3 | num__distance_km | 0.4589 |
+| 4 | cat__payment_mode_cod | 0.4405 |
+| 5 | num__promo_used | 0.2552 |
+
+### Three test orders
+
+Base value + sum of the SHAP values equals the raw margin (predict with output_margin=True) within 1e-4; this was asserted for all three orders.
+
+| case | order_id | predicted_probability | actual_cancelled | base_value | sum_of_shap | base_plus_sum | raw_margin |
+|---|---|---|---|---|---|---|---|
+| highest predicted risk | 106784 | 0.9651 | 1 | 0.1189 | 3.2002 | 3.3191 | 3.3191 |
+| near the median | 101959 | 0.2683 | 0 | 0.1189 | -1.1219 | -1.0030 | -1.0030 |
+| lowest predicted risk | 100533 | 0.0051 | 0 | 0.1189 | -5.3990 | -5.2802 | -5.2802 |
+
+Top three feature contributions per order:
+
+| case | feature | shap_value | direction |
+|---|---|---|---|
+| highest predicted risk | num__distance_km | 1.0571 | raises risk (+) |
+| highest predicted risk | cat__payment_mode_cod | 0.6587 | raises risk (+) |
+| highest predicted risk | num__rider_load | 0.5191 | raises risk (+) |
+| near the median | num__distance_km | -0.6043 | lowers risk (-) |
+| near the median | num__rider_load | 0.4224 | raises risk (+) |
+| near the median | cat__payment_mode_cod | -0.3263 | lowers risk (-) |
+| lowest predicted risk | num__order_value_inr | -1.5810 | lowers risk (-) |
+| lowest predicted risk | num__rider_load | -1.0900 | lowers risk (-) |
+| lowest predicted risk | num__rest_rating | -0.9948 | lowers risk (-) |
+
+<!-- END shap -->
+
+
+### My notes on SHAP
+
+# What the global ranking says
+The five features with the highest mean absolute SHAP value are rider load, order value, distance, cash on delivery and promo use. SHAP values are in log-odds and so a positive value pushes an order towards cancellation. Heavy rain is not in the top five on average because only about 8% of orders have it, but it still matters a lot for those orders.
+
+# Three orders in plain words
+1.Highest risk (order 106784, probability 0.97): the delivery is a long way, the customer pays cash on delivery and the rider already has many orders. All three push the risk up, so this order should get a confirmation call.
+2.Near the median (order 101959, probability 0.27): the short distance and non-cash payment lower the risk, but a busy rider pushes it up, so the two roughly balance out.
+3.Lowest risk (order 100533, probability 0.005):a small order value, a free rider and a good restaurant rating all push the risk down, so no action is needed.
+
+# Check
+For each of these orders, the base value plus the sum of the SHAP values equals the raw model margin within 1e-4, so the explanation adds up exactly. The XGBoost model is only used for these explanations. The model that is saved and served is the logistic regression.
+
