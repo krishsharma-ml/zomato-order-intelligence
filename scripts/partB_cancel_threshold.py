@@ -69,7 +69,7 @@ assert np.allclose(back.predict_proba(test.head(5))[:, 1], pipe.predict_proba(te
 print(f"saved {path}: {size_mb:.2f} MB, SHA-256 {sha}; reload check OK; test PR-AUC {average_precision_score(yte, proba_te):.4f}")
 
 sweep = pd.DataFrame({"threshold": grid, "oof_cost_inr_per_1000": costs})
-shown = sweep[(np.round(sweep["threshold"] * 100) % 5 == 0) | (sweep["threshold"] == best_t)]
+shown = sweep.iloc[::2]
 cmp = pd.DataFrame([{"threshold": best_t, **at_best}, {"threshold": 0.5, **at_half}])
 cmp = cmp.rename(columns={"cost": "cost_inr_per_1000"})
 write_section("threshold", "## Threshold chosen by business cost\n\n"

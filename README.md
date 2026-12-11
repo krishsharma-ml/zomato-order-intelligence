@@ -46,5 +46,16 @@ Run every script from the repository root, in this order:
 1. `python data/generate_data.py` prints the dataset self-report (12,400 raw order rows).
 2. `$env:PYTHONPATH="."; python scripts/partA_clean_and_audit.py` prints cleaned rows: 11960.
 3. `$env:PYTHONPATH="."; python scripts/partA_audit_stats.py` writes the Part A statistics report.
+4. `python scripts/partB_eta_setup.py` prints baseline test RMSE 14.7496 and design matrix rank 32 of 32.
+5. `python scripts/partB_eta_models.py` prints linear CV RMSE 5.4241 and best k = 15.
+6. `python scripts/partB_eta_regularised.py` prints Ridge/Lasso/ElasticNet CV RMSE about 5.42; Lasso zeroes 11 of 31 coefficients.
+7. `python scripts/partB_eta_trees.py` prints random forest OOB R2 0.8378 and XGBoost best iteration 179.
+8. `python scripts/partB_eta_tuning.py` prints tuned XGBoost CV RMSE 5.5216.
+9. `python scripts/partB_eta_final.py` prints FINAL test RMSE 5.5786 (62.2% below baseline) and saves models/eta_pipeline.joblib.
+10. `python scripts/partB_cancel_baseline.py` prints dummy accuracy 0.9344 and leaky ROC-AUC 0.9977.
+11. `python scripts/partB_cancel_compare.py` prints best approach: default logistic regression, PR-AUC 0.2650 (near-tie).
+12. `python scripts/partB_cancel_tree.py` prints unpruned train/test PR-AUC 1.000/0.085, pruned 0.2145/0.2150, root Gini 0.122292.
+13. `python scripts/partB_cancel_threshold.py` prints threshold 0.11 and test cost 5393 vs 7218 at 0.5.
+14. `python scripts/partB_cancel_shap.py` prints additivity OK for three orders.
+15. `python scripts/partB_neural.py` prints 4353 parameters, early stop at epoch 19, MLP cost 5569 vs 5393.
 
-(More steps are added as each Part is finished.)
