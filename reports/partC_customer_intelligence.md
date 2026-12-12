@@ -1,0 +1,73 @@
+
+
+<!-- BEGIN segmentation -->
+# Part C: customer segmentation, anomaly detection and recommendation
+
+## K-Means segmentation
+
+The four behavioural columns of customers.csv were standardised. K-Means (n_init=10, seed 42) was run for K = 2 to 7. WSS is the within-cluster sum of squares. The Dunn index is computed from its definition: the minimum distance between points of different clusters divided by the maximum distance between two points of the same cluster.
+
+| K | wss | wss_drop_from_previous_K | dunn_index |
+|---|---|---|---|
+| 2 | 3587.0425 | - | 0.1740 |
+| 3 | 900.6426 | 2686.3999 | 0.3342 |
+| 4 | 811.7905 | 88.8521 | 0.0108 |
+| 5 | 741.7513 | 70.0392 | 0.0138 |
+| 6 | 702.1487 | 39.6027 | 0.0282 |
+| 7 | 667.2131 | 34.9356 | 0.0282 |
+
+Highest Dunn index at K = 3. Chosen K = 3.
+
+<!-- END segmentation -->
+
+<!-- BEGIN profiles -->
+## Segment profiles (original, unscaled means)
+
+| cluster_id | segment | size | share_pct | monthly_orders | avg_order_value_inr | promo_share | late_night_share | action |
+|---|---|---|---|---|---|---|---|---|
+| 0 | Late-night big spenders | 338 | 18.8000 | 5.0800 | 647.2700 | 0.1500 | 0.4000 | Promote premium late-night menus and make sure riders and kitchens are staffed after 10 pm. |
+| 1 | Occasional budget buyers | 842 | 46.8000 | 3.0600 | 280.6200 | 0.1000 | 0.0500 | Use a re-engagement push (small first-order-of-the-week discount) to raise their order frequency. |
+| 2 | Frequent promo hunters | 620 | 34.4000 | 9.0100 | 421.3100 | 0.4500 | 0.1000 | Send targeted promo codes and loyalty offers; they order often and respond to discounts, so protect margin with minimum basket values. |
+
+<!-- END profiles -->
+
+<!-- BEGIN pca -->
+## PCA on the four standardised features
+
+| component | explained_variance_ratio | cumulative |
+|---|---|---|
+| PC1 | 0.5341 | 0.5341 |
+| PC2 | 0.4046 | 0.9387 |
+| PC3 | 0.0337 | 0.9724 |
+| PC4 | 0.0276 | 1.0000 |
+
+The explained-variance ratios sum to 1.000000. Components needed to keep 95% of the variance: 3.
+
+Centroids in the first two principal components:
+
+| segment | PC1 | PC2 |
+|---|---|---|
+| Late-night big spenders | 1.4340 | 2.2305 |
+| Occasional budget buyers | -1.5106 | 0.0398 |
+| Frequent promo hunters | 1.2697 | -1.2700 |
+
+<!-- END pca -->
+
+
+### My notes on the customer segments
+
+# Reading the elbow
+I ran K-Means for K = 2 to 7 on the four standardised columns. The WSS goes down every time K goes up, because more groups always fit the data tighter. The biggest drop was from K = 2 to K = 3 (about 2,686). After that the drops were small (89 from 3 to 4, 70 from 4 to 5, then about 40 and 35). So the elbow is at K = 3, and adding more groups gives little extra benefit.
+
+# Why I chose K = 3
+I used both columns of the table. The WSS shows the elbow at K = 3. The Dunn index is 0.334 at K = 3, which is the highest of all the K values (the others are between 0.011 and 0.174), so the groups are well separated from each other. K = 3 gives tight groups and clean separation. For K = 4 and above the Dunn index drops to about 0.01 to 0.03, which means some clusters are now touching each other.
+
+# The three segments and my action for each
+1.Frequent promo hunters (620 customers, 34.4%):** they order about 9 times a month and use promos a lot (promo share 0.45). I would send them targeted promo codes and loyalty offers, with a minimum basket value to protect margin.
+2.Late-night big spenders (338 customers, 18.8%):** they have the highest basket (INR 647) and the highest late-night share (0.40). I would promote premium late-night menus and make sure riders and kitchens are available after 10 pm.
+3.Occasional budget buyers (842 customers, 46.8%):** they order only about 3 times a month with a small basket (INR 281) and few promos. I would use a small re-engagement offer to get them to order more often.
+
+# PCA
+The first component explains 53.4% of the variation and the second explains 40.5%, so together they keep 93.9%. I need 3 components to keep 95% of the variance, and the ratios add up to 1. The three segment centroids are far apart on PC1 and PC2, which agrees with the clusters being separate.
+
+Limitation of PCA: it only finds straight-line combinations of the features, so it cannot capture curved patterns. With only four features, two components still lose 6.1% of the variation, so a 2D picture hides some of the differences between customers.
