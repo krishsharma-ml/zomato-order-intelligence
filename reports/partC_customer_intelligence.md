@@ -56,13 +56,13 @@ Centroids in the first two principal components:
 
 ### My notes on the customer segments
 
-# Reading the elbow
+## Reading the elbow
 I ran K-Means for K = 2 to 7 on the four standardised columns. The WSS goes down every time K goes up, because more groups always fit the data tighter. The biggest drop was from K = 2 to K = 3 (about 2,686). After that the drops were small (89 from 3 to 4, 70 from 4 to 5, then about 40 and 35). So the elbow is at K = 3, and adding more groups gives little extra benefit.
 
-# Why I chose K = 3
+## Why I chose K = 3
 I used both columns of the table. The WSS shows the elbow at K = 3. The Dunn index is 0.334 at K = 3, which is the highest of all the K values (the others are between 0.011 and 0.174), so the groups are well separated from each other. K = 3 gives tight groups and clean separation. For K = 4 and above the Dunn index drops to about 0.01 to 0.03, which means some clusters are now touching each other.
 
-# The three segments and my action for each
+## The three segments and my action for each
 1.Frequent promo hunters (620 customers, 34.4%):** they order about 9 times a month and use promos a lot (promo share 0.45). I would send them targeted promo codes and loyalty offers, with a minimum basket value to protect margin.
 2.Late-night big spenders (338 customers, 18.8%):** they have the highest basket (INR 647) and the highest late-night share (0.40). I would promote premium late-night menus and make sure riders and kitchens are available after 10 pm.
 3.Occasional budget buyers (842 customers, 46.8%):** they order only about 3 times a month with a small basket (INR 281) and few promos. I would use a small re-engagement offer to get them to order more often.
@@ -71,3 +71,77 @@ I used both columns of the table. The WSS shows the elbow at K = 3. The Dunn ind
 The first component explains 53.4% of the variation and the second explains 40.5%, so together they keep 93.9%. I need 3 components to keep 95% of the variance, and the ratios add up to 1. The three segment centroids are far apart on PC1 and PC2, which agrees with the clusters being separate.
 
 Limitation of PCA: it only finds straight-line combinations of the features, so it cannot capture curved patterns. With only four features, two components still lose 6.1% of the variation, so a 2D picture hides some of the differences between customers.
+
+<!-- BEGIN recommender -->
+## Item-based collaborative filtering
+
+Matrix sparsity: 0.9179 (19694 ratings out of 3000 x 80 possible).
+
+Method: 20% of the ratings were held out at random (seed 42). Each user's ratings were mean-centred with that user's training mean; item-item cosine similarity was computed between the centred restaurant columns (unrated = 0). A rating for user u and restaurant i = u's mean + sum(similarity x centred rating) / sum(|similarity|) over u's (at most) 10 most similar rated restaurants with positive similarity (ties: smaller restaurant_id). No positive-similarity neighbour: u's mean; a user with no training rating: the global training mean.
+
+| predictor | test_rmse |
+|---|---|
+| global mean | 1.1751 |
+| item-based | 1.0055 |
+
+Top 5 restaurants per user (similarities and user means refitted on all ratings; restaurants the user already rated are excluded; ties broken by smaller restaurant_id):
+
+| user_id | rank | restaurant_id | predicted_rating |
+|---|---|---|---|
+| 1 | 1 | 71 | 2.4691 |
+| 1 | 2 | 58 | 2.3439 |
+| 1 | 3 | 56 | 2.2886 |
+| 1 | 4 | 46 | 2.2824 |
+| 1 | 5 | 6 | 2.2787 |
+| 2 | 1 | 42 | 4.7815 |
+| 2 | 2 | 68 | 4.7236 |
+| 2 | 3 | 10 | 4.6988 |
+| 2 | 4 | 8 | 4.6801 |
+| 2 | 5 | 59 | 4.6446 |
+| 3 | 1 | 1 | 4.0000 |
+| 3 | 2 | 11 | 4.0000 |
+| 3 | 3 | 12 | 4.0000 |
+| 3 | 4 | 13 | 4.0000 |
+| 3 | 5 | 14 | 4.0000 |
+
+<!-- END recommender -->
+
+<!-- BEGIN anomaly -->
+## Anomaly detection
+
+Cleaned orders (training and test together, 11960 rows); missing numeric values were filled with the median. Truth: 120 of the 120 injected abnormal baskets listed in anomaly_truth.csv are present in the cleaned data. Precision = true positives / flagged; recall = true positives / injected anomalies present.
+
+| method | flagged | true_positives | precision | recall | f1 |
+|---|---|---|---|---|---|
+| z-score (|z| > 3) on order value | 120 | 120 | 1.0000 | 1.0000 | 1.0000 |
+| IQR rule on order value | 156 | 120 | 0.7692 | 1.0000 | 0.8696 |
+| isolation forest (contamination 0.01, 5 features) | 120 | 117 | 0.9750 | 0.9750 | 0.9750 |
+
+<!-- END anomaly -->
+
+<!-- BEGIN contamination -->
+## Isolation forest sensitivity
+
+| method | flagged | true_positives | precision | recall | f1 |
+|---|---|---|---|---|---|
+| isolation forest, contamination 0.005 | 60 | 60 | 1.0000 | 0.5000 | 0.6667 |
+| isolation forest, contamination 0.01 | 120 | 117 | 0.9750 | 0.9750 | 0.9750 |
+| isolation forest, contamination 0.02 | 240 | 120 | 0.5000 | 1.0000 | 0.6667 |
+
+Skewness of order_value_inr on these orders: 10.46. Mean and standard deviation of order value: 1019 / 2721 with all rows and 759 / 432 without the injected anomalies.
+
+<!-- END contamination -->
+
+
+## My notes on anomaly detection and the recommender
+
+## Which method I would deploy ?
+I would deploy the z-score rule on order value. In my table it has precision 1.00, recall 1.00 and F1 1.00, which is better than the IQR rule (precision 0.77) and the isolation forest (F1 0.975, and it depends on the contamination setting). The conditions where a z-score fails are present here: order value is strongly skewed  and the skewness is 10.46 . The 120 extreme baskets inflate the mean and standard deviation , std 2,721 instead of 432 without them respectively. It only works because the injected baskets are huge: the cut-off is INR 9,183 and the smallest anomaly is 14,264. Milder anomalies between about 2,000 and 9,000 would be missed, so in real use I would add a robust rule like IQR.
+
+## Isolation forest: changing the contamination
+
+Contamination is the share of orders I tell the model to flag. When I set it to 0.005, it flagged 60 orders and all of them were real anomalies, but it found only half of them (recall 0.50). When I set it to 0.02, it flagged 240 orders and found all 120 anomalies, but half of the flags were wrong (precision 0.50). At 0.01 it flagged 120 orders and got 0.975 for both precision and recall, because 0.01 is the true share of anomalies here. In real data I would not know the right value, so this setting is a weakness.
+
+## Recommender
+
+About 92% of the rating table is empty (sparsity 0.9179), because most users rated only a few restaurants. On the test ratings, the global-mean predictor has an RMSE of 1.1751 and the item-based predictor has 1.0055, so the item-based one is better. Guessing the same average for everyone is weak when each user has so few ratings. The item-based method uses how similar restaurants are, so it can still find what a user likes from only a few ratings. User 3 has only 3 ratings, so all predictions equal that user's mean (4.0). The list is then decided by the tie-break rule, which picks the smaller restaurant id.
