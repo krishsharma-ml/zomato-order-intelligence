@@ -119,4 +119,86 @@ The far-domain questions (capital of France, cake, cricket) were easy to refuse 
 
 I also saw a mistake in the generation step. For the cash question, retrieval found the right policy (ZPOL-PY-02, which says cash on delivery is not available above INR 3,000), but the small Qwen 0.5B model answered "Yes, you can pay cash". So retrieval worked and the model failed. I will check this kind of error in the judge and the failure table. A better fix would be a larger model or a stricter prompt that quotes the policy.
 
+<!-- BEGIN triage -->
+## Ticket triage (Qwen2.5-0.5B-Instruct, greedy decoding)
 
+Both prompts were evaluated on exactly the same 100 tickets (`tickets.sample(100, random_state=42)`). An unparsable output or a label outside the six counts as an error (invalid). The six few-shot examples were checked by text (not by ticket_id) to be absent from the evaluation sample.
+
+### zero-shot
+
+Accuracy 0.710; invalid-output rate 0.000.
+
+Per-class precision and recall:
+
+| class | precision | recall | support |
+|---|---|---|---|
+| delivery_delay | 0.8421 | 0.8889 | 18 |
+| refund | 0.0000 | 0.0000 | 13 |
+| wrong_item | 0.8000 | 0.8889 | 18 |
+| payment_failure | 0.5349 | 1.0000 | 23 |
+| food_quality | 0.8462 | 0.7333 | 15 |
+| account | 1.0000 | 0.3846 | 13 |
+
+Confusion matrix (rows = actual, columns = predicted; invalid outputs are not in the 6 x 6 matrix):
+
+| actual | pred delivery_delay | pred refund | pred wrong_item | pred payment_failure | pred food_quality | pred account |
+|---|---|---|---|---|---|---|
+| delivery_delay | 16 | 0 | 0 | 0 | 2 | 0 |
+| refund | 0 | 0 | 0 | 13 | 0 | 0 |
+| wrong_item | 2 | 0 | 16 | 0 | 0 | 0 |
+| payment_failure | 0 | 0 | 0 | 23 | 0 | 0 |
+| food_quality | 0 | 0 | 4 | 0 | 11 | 0 |
+| account | 1 | 0 | 0 | 7 | 0 | 5 |
+
+### few-shot
+
+Accuracy 0.840; invalid-output rate 0.000.
+
+Per-class precision and recall:
+
+| class | precision | recall | support |
+|---|---|---|---|
+| delivery_delay | 1.0000 | 0.5556 | 18 |
+| refund | 1.0000 | 0.8462 | 13 |
+| wrong_item | 0.7200 | 1.0000 | 18 |
+| payment_failure | 0.7931 | 1.0000 | 23 |
+| food_quality | 1.0000 | 0.8667 | 15 |
+| account | 0.7500 | 0.6923 | 13 |
+
+Confusion matrix (rows = actual, columns = predicted; invalid outputs are not in the 6 x 6 matrix):
+
+| actual | pred delivery_delay | pred refund | pred wrong_item | pred payment_failure | pred food_quality | pred account |
+|---|---|---|---|---|---|---|
+| delivery_delay | 10 | 0 | 5 | 0 | 0 | 3 |
+| refund | 0 | 11 | 0 | 2 | 0 | 0 |
+| wrong_item | 0 | 0 | 18 | 0 | 0 | 0 |
+| payment_failure | 0 | 0 | 0 | 23 | 0 | 0 |
+| food_quality | 0 | 0 | 2 | 0 | 13 | 0 |
+| account | 0 | 0 | 0 | 4 | 0 | 9 |
+
+### Summary
+
+| prompt | accuracy | invalid_rate |
+|---|---|---|
+| zero-shot | 0.7100 | 0.0000 |
+| few-shot | 0.8400 | 0.0000 |
+
+<!-- END triage -->
+
+## My notes on ticket triage
+
+### What the few-shot examples changed
+The zero-shot prompt got an accuracy of 0.71 and the few-shot prompt got 0.84. Both had an invalid-output rate of 0, so the model always gave a valid label.
+
+The biggest change was for refund tickets. In zero-shot, none of the 13 refund tickets were correct. The model called all of them payment_failure, so it seems to treat any ticket about money as a payment problem. With the six examples, 11 of the 13 refund tickets were correct.
+
+Other classes also got better:
+- account: 5 to 9 correct out of 13
+- wrong_item: 16 to 18 correct out of 18
+- food_quality: 11 to 13 correct out of 15
+
+Payment_failure was perfect in both prompts (23 out of 23). But in zero-shot, 20 other tickets (13 refund and 7 account) were also labelled payment_failure, so its precision was low. In few-shot only 6 other tickets ended up there.
+
+One class got worse. Delivery_delay fell from 16 to 10 correct out of 18. Five of them were labelled wrong_item and three were labelled account. I do not know exactly why. My guess is that a very small model like Qwen 0.5B can be pulled by the wording of the examples.
+
+I only used 100 tickets, so one run is a bit noisy and small differences should not be over-interpreted. But the refund improvement is too big to be chance. The examples help most when two labels are close in meaning, like refund and payment_failure.

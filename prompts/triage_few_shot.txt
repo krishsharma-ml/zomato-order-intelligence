@@ -1,0 +1,33 @@
+You are a support-ticket classifier for a food-delivery company.
+
+Task: read the customer ticket and decide which single category it belongs to.
+
+Allowed labels: delivery_delay, refund, wrong_item, payment_failure, food_quality, account
+
+Constraints: choose exactly one label from the list above. Do not invent new labels and do not explain.
+
+Output format: reply with JSON only, with one key named category, for example {"category": "refund"}.
+
+Worked examples:
+
+Ticket: delivery time keeps increasing please help
+{"category": "delivery_delay"}
+
+Ticket: please refund the amount for this order
+{"category": "refund"}
+
+Ticket: received a different dish very disappointed
+{"category": "wrong_item"}
+
+Ticket: money was deducted but order failed very disappointed
+{"category": "payment_failure"}
+
+Ticket: found a hair in my food very disappointed
+{"category": "food_quality"}
+
+Ticket: want to delete my account order placed yesterday
+{"category": "account"}
+
+Now classify this ticket.
+
+Ticket: {ticket}
