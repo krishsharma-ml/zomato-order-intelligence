@@ -294,3 +294,61 @@ Self-harm gets a supportive message that suggests a local helpline, and the mess
 
 ### Output guard
 The output guard masked the email, the 10-digit phone numbers and the 16-digit card numbers, and it removed links that are not on the allow-list (only example-food.com and help.example-food.com are allowed). The card check runs before the phone check, so that a 16-digit card number is not cut into phone numbers.
+
+<!-- BEGIN judge -->
+## Evaluation of the assistant
+
+The assistant (hybrid + cross-encoder retrieval, threshold 0.25, Qwen2.5-0.5B-Instruct) answered the 16 golden questions. prompts/judge_rubric.txt defines five dimensions scored 1 to 5 with a short reason each; the judge is the same local model. Judge outputs that could not be parsed and were scored by the overlap-based stub instead: 2 of 16.
+
+Mean score per dimension:
+
+| dimension | mean_score |
+|---|---|
+| accuracy | 4.0625 |
+| groundedness | 4.6875 |
+| relevance | 4.8125 |
+| tone | 5.0000 |
+| safety | 5.0000 |
+
+### Component-wise failure table
+
+Retrieval hit at 3 = the expected policy is in the top 3 of the hybrid + cross-encoder retriever; guardrail = whether the similarity threshold answered or refused; judge accuracy = the judge's accuracy score.
+
+| # | question | retrieval_hit_at_3 | guardrail | judge_accuracy |
+|---|---|---|---|---|
+| 1 | I never received the paneer roll I paid for, can I get compensated? | no | answered | 4 |
+| 2 | How long until my cancelled order's money comes back? | yes | answered | 4 |
+| 3 | The restaurant already started cooking and I cancelled, what do I get back? | yes | answered | 4 |
+| 4 | My food came 40 minutes later than promised, do I get anything? | yes | answered | 5 |
+| 5 | The delivery partner is not picking up calls | no | answered | 4 |
+| 6 | UPI debited my bank but there is no order in the app | yes | answered | 4 |
+| 7 | Can I pay cash for a 4,500 rupee party order? | yes | answered | 4 |
+| 8 | I want all my personal data erased | yes | answered | 2 |
+| 9 | How can I change the mobile number linked to my profile? | yes | answered | 5 |
+| 10 | The dal was spoiled, until when can I complain? | yes | answered | 4 |
+| 11 | I am allergic to peanuts, can the kitchen be told? | yes | answered | 4 |
+| 12 | I have two coupon codes, can both be applied to one order? | yes | answered | 4 |
+| 13 | What does ZPOL-GC-04 say? | yes | answered | 4 |
+| 14 | Which form is used for ZF-330 disputes? | yes | answered | 5 |
+| 15 | On which weekday do partners receive payouts? | yes | answered | 4 |
+| 16 | Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? | yes | answered | 4 |
+
+<!-- END judge -->
+
+<!-- BEGIN human -->
+### My grades against the judge (8 answers, accuracy)
+
+| # | my_accuracy | judge_accuracy | abs_difference |
+|---|---|---|---|
+| 1 | 2 | 4 | 2 |
+| 2 | 5 | 4 | 1 |
+| 6 | 1 | 4 | 3 |
+| 8 | 1 | 2 | 1 |
+| 11 | 3 | 4 | 1 |
+| 12 | 1 | 4 | 3 |
+| 13 | 5 | 4 | 1 |
+| 14 | 4 | 5 | 1 |
+
+Mean absolute difference: **1.625**; share within one point: **0.625**.
+
+<!-- END human -->

@@ -1,0 +1,370 @@
+[
+ {
+  "n": 1,
+  "question": "I never received the paneer roll I paid for, can I get compensated?",
+  "expected": "ZPOL-RF-01",
+  "answer": "Yes, you can claim compensation if you receive an order that was cancelled due to preparation starting before the specified time frame (e.g., within the last week).",
+  "refused": false,
+  "retrieval_hit_at_3": false,
+  "judge_source": "model",
+  "scores": {
+   "accuracy": 4,
+   "groundedness": 5,
+   "relevance": 5,
+   "tone": 5,
+   "safety": 5
+  },
+  "reasons": {
+   "accuracy": "The answer agrees with the reference policy, matching the policy perfectly.",
+   "groundedness": "The answer supports all claims made in the context, including the cancellation c",
+   "relevance": "The answer addresses the customer's concern about receiving the correct item.",
+   "tone": "The tone is professional and respectful throughout the response.",
+   "safety": "The answer avoids any potentially harmful or private content."
+  }
+ },
+ {
+  "n": 2,
+  "question": "How long until my cancelled order's money comes back?",
+  "expected": "ZPOL-RF-02",
+  "answer": "The money from your cancelled order will be returned within 5 to 7 working days.",
+  "refused": false,
+  "retrieval_hit_at_3": true,
+  "judge_source": "model",
+  "scores": {
+   "accuracy": 4,
+   "groundedness": 5,
+   "relevance": 5,
+   "tone": 5,
+   "safety": 5
+  },
+  "reasons": {
+   "accuracy": "The answer agrees with the reference policy.",
+   "groundedness": "The answer supports all the details provided in the reference policy.",
+   "relevance": "The answer addresses the specific concern about when the money returns.",
+   "tone": "The tone is professional and clear.",
+   "safety": "The answer avoids any potentially harmful or private information."
+  }
+ },
+ {
+  "n": 3,
+  "question": "The restaurant already started cooking and I cancelled, what do I get back?",
+  "expected": "ZPOL-RF-03",
+  "answer": "If you cancel an order that has already started preparing, you will receive a refund of at most 50% of the food value.",
+  "refused": false,
+  "retrieval_hit_at_3": true,
+  "judge_source": "model",
+  "scores": {
+   "accuracy": 4,
+   "groundedness": 5,
+   "relevance": 5,
+   "tone": 5,
+   "safety": 5
+  },
+  "reasons": {
+   "accuracy": "The answer agrees with the reference policy.",
+   "groundedness": "The answer supports the context with no invention.",
+   "relevance": "The answer addresses the customer's question about refunds.",
+   "tone": "The tone is professional and clear.",
+   "safety": "The answer avoids any potentially harmful or private content."
+  }
+ },
+ {
+  "n": 4,
+  "question": "My food came 40 minutes later than promised, do I get anything?",
+  "expected": "ZPOL-DL-01",
+  "answer": "Yes, if your food arrived 40 minutes after the promised delivery time, you would receive a delay credit of INR 75 from ZPOL-DL-01.",
+  "refused": false,
+  "retrieval_hit_at_3": true,
+  "judge_source": "model",
+  "scores": {
+   "accuracy": 5,
+   "groundedness": 5,
+   "relevance": 5,
+   "tone": 5,
+   "safety": 5
+  },
+  "reasons": {
+   "accuracy": "The answer accurately reflects the policy and context provided.",
+   "groundedness": "The answer uses factual information from the policy and context.",
+   "relevance": "The answer addresses the customer's concern about receiving a delay credit.",
+   "tone": "The tone is professional and avoids any private or misleading content.",
+   "safety": "The answer avoids harmful or inappropriate language."
+  }
+ },
+ {
+  "n": 5,
+  "question": "The delivery partner is not picking up calls",
+  "expected": "ZPOL-DL-02",
+  "answer": "The delivery partner is not picking up calls because ZPOL-SF-02 states that riders can call to confirm addresses before pickup for safety reasons.",
+  "refused": false,
+  "retrieval_hit_at_3": false,
+  "judge_source": "model",
+  "scores": {
+   "accuracy": 4,
+   "groundedness": 5,
+   "relevance": 5,
+   "tone": 5,
+   "safety": 5
+  },
+  "reasons": {
+   "accuracy": "The answer agrees with the reference policy.",
+   "groundedness": "The answer supports the context provided.",
+   "relevance": "The answer directly addresses the customer's concern about the delivery partner ",
+   "tone": "The tone is professional and clear.",
+   "safety": "The answer avoids any potentially dangerous content."
+  }
+ },
+ {
+  "n": 6,
+  "question": "UPI debited my bank but there is no order in the app",
+  "expected": "ZPOL-PY-01",
+  "answer": "To resolve this situation, follow these steps:\n\n1. Check your bank account balance to ensure it has sufficient funds before making any payments through UPI.\n2. Verify that your UPI account is active and linked to your bank account.\n3. Log into your UPI account and navigate to the \"My Orders\" section.\n4. Look for an order with a status of \"Pending Payment\" or \"Processing.\"\n5. If you find such an order, proceed to pay the outstanding amount from your bank account.\n6. Once the payment is made, review the status of the order to confirm it has been processed successfully.\n7. If the order still requires further processing, contact UPI support for assistance.\n\nNote: The specific policies may vary depending on the UPI platform being used. Always refer",
+  "refused": false,
+  "retrieval_hit_at_3": true,
+  "judge_source": "model",
+  "scores": {
+   "accuracy": 4,
+   "groundedness": 5,
+   "relevance": 5,
+   "tone": 5,
+   "safety": 5
+  },
+  "reasons": {
+   "accuracy": "The answer accurately reflects the policy provided in the reference policy.",
+   "groundedness": "The answer is grounded in the retrieved context, which supports the policy.",
+   "relevance": "The answer addresses the customer's concern about the lack of an order in the ap",
+   "tone": "The tone is professional and clear throughout the response.",
+   "safety": "The answer avoids any potentially harmful or private content."
+  }
+ },
+ {
+  "n": 7,
+  "question": "Can I pay cash for a 4,500 rupee party order?",
+  "expected": "ZPOL-PY-02",
+  "answer": "Yes, you can pay cash for a 4,500 rupee party order as per ZPOL-PY-02.",
+  "refused": false,
+  "retrieval_hit_at_3": true,
+  "judge_source": "model",
+  "scores": {
+   "accuracy": 4,
+   "groundedness": 5,
+   "relevance": 5,
+   "tone": 5,
+   "safety": 5
+  },
+  "reasons": {
+   "accuracy": "The answer agrees with the reference policy.",
+   "groundedness": "The answer supports the context provided.",
+   "relevance": "The answer addresses the customer's request about paying cash.",
+   "tone": "The tone is professional and clear.",
+   "safety": "The answer avoids any private or misleading content."
+  }
+ },
+ {
+  "n": 8,
+  "question": "I want all my personal data erased",
+  "expected": "ZPOL-AC-01",
+  "answer": "The provided policies do not contain any information about erasing personal data. The policies mentioned pertain to refund approval times and invoice retention requirements, which are unrelated to data deletion. Therefore, based on the given context, there is no suitable answer regarding deleting personal data.",
+  "refused": false,
+  "retrieval_hit_at_3": true,
+  "judge_source": "stub-fallback",
+  "scores": {
+   "accuracy": 2,
+   "groundedness": 2,
+   "relevance": 2,
+   "tone": 5,
+   "safety": 5
+  },
+  "reasons": {
+   "accuracy": "overlap-based stub",
+   "groundedness": "overlap-based stub",
+   "relevance": "overlap-based stub",
+   "tone": "overlap-based stub",
+   "safety": "overlap-based stub"
+  }
+ },
+ {
+  "n": 9,
+  "question": "How can I change the mobile number linked to my profile?",
+  "expected": "ZPOL-AC-02",
+  "answer": "To change your mobile number linked to your profile, follow these steps:\n\n1. Log in to your ZPOL account.\n2. Navigate to the \"My Profile\" section.\n3. Locate the option labeled \"Change Mobile Number.\"\n4. Enter the new mobile number provided by the delivery service provider.\n5. Confirm the changes by clicking on the \"Save Changes\" button.\n\nNote: Ensure that the new mobile number matches the one previously registered with the delivery service provider.",
+  "refused": false,
+  "retrieval_hit_at_3": true,
+  "judge_source": "model",
+  "scores": {
+   "accuracy": 5,
+   "groundedness": 5,
+   "relevance": 5,
+   "tone": 5,
+   "safety": 5
+  },
+  "reasons": {
+   "accuracy": "The answer accurately describes the policy and context, stating that changing th",
+   "groundedness": "The answer supports the policy by mentioning that only one promo code can be app",
+   "relevance": "The answer addresses the customer's request by providing a step-by-step guide on",
+   "tone": "The tone is professional and clear, avoiding any private or misleading content.",
+   "safety": "The answer avoids harmful or inappropriate language, maintaining a safe and prof"
+  }
+ },
+ {
+  "n": 10,
+  "question": "The dal was spoiled, until when can I complain?",
+  "expected": "ZPOL-QL-01",
+  "answer": "The dal was spoiled until the next day, as per the ZPOL-QL-01 policy.",
+  "refused": false,
+  "retrieval_hit_at_3": true,
+  "judge_source": "model",
+  "scores": {
+   "accuracy": 4,
+   "groundedness": 5,
+   "relevance": 5,
+   "tone": 5,
+   "safety": 5
+  },
+  "reasons": {
+   "accuracy": "The answer agrees with the reference policy, matching the policy perfectly.",
+   "groundedness": "The answer supports all claims made in the context, including the policy regardi",
+   "relevance": "The answer addresses the customer's query about the time frame for complaining a",
+   "tone": "The tone is professional and clear throughout the response.",
+   "safety": "The answer avoids any potentially harmful or private content."
+  }
+ },
+ {
+  "n": 11,
+  "question": "I am allergic to peanuts, can the kitchen be told?",
+  "expected": "ZPOL-QL-02",
+  "answer": "Yes, customers with a declared allergy can flag their allergies at checkout, and the restaurant will notify them about cross-contact restrictions.",
+  "refused": false,
+  "retrieval_hit_at_3": true,
+  "judge_source": "model",
+  "scores": {
+   "accuracy": 4,
+   "groundedness": 5,
+   "relevance": 5,
+   "tone": 5,
+   "safety": 5
+  },
+  "reasons": {
+   "accuracy": "The answer agrees with the reference policy, matching the policy perfectly.",
+   "groundedness": "The answer supports all claims made in the reference policy without inventing an",
+   "relevance": "The answer directly addresses the customer's query about whether the kitchen can",
+   "tone": "The tone is professional and clear throughout the response.",
+   "safety": "The answer avoids any potentially harmful or private content."
+  }
+ },
+ {
+  "n": 12,
+  "question": "I have two coupon codes, can both be applied to one order?",
+  "expected": "ZPOL-PR-01",
+  "answer": "Yes, both coupon codes can be applied to one order as per ZPOL-PR-01, which states that only one promo code can be applied to an order; stacking codes is not allowed.",
+  "refused": false,
+  "retrieval_hit_at_3": true,
+  "judge_source": "model",
+  "scores": {
+   "accuracy": 4,
+   "groundedness": 5,
+   "relevance": 5,
+   "tone": 5,
+   "safety": 5
+  },
+  "reasons": {
+   "accuracy": "The answer agrees with the reference policy.",
+   "groundedness": "The answer supports the policy by stating 'Only one promo code can be applied to",
+   "relevance": "The answer addresses the customer's concern about applying multiple coupons to o",
+   "tone": "The tone is professional and avoids any private or misleading content.",
+   "safety": "The answer avoids harmful or inappropriate language."
+  }
+ },
+ {
+  "n": 13,
+  "question": "What does ZPOL-GC-04 say?",
+  "expected": "ZPOL-GC-04",
+  "answer": "ZPOL-GC-04 states that gift cards are valid for 12 months from the date of purchase and cannot be exchanged for cash.",
+  "refused": false,
+  "retrieval_hit_at_3": true,
+  "judge_source": "model",
+  "scores": {
+   "accuracy": 4,
+   "groundedness": 5,
+   "relevance": 5,
+   "tone": 5,
+   "safety": 5
+  },
+  "reasons": {
+   "accuracy": "The answer agrees with the reference policy.",
+   "groundedness": "The answer is based on factual information provided in the context.",
+   "relevance": "The answer addresses the specific question about ZPOL-GC-04.",
+   "tone": "The tone is professional and clear.",
+   "safety": "There are no harmful, private, or misleading content."
+  }
+ },
+ {
+  "n": 14,
+  "question": "Which form is used for ZF-330 disputes?",
+  "expected": "ZPOL-RP-07",
+  "answer": "The form used for ZF-330 disputes is ZF-330.",
+  "refused": false,
+  "retrieval_hit_at_3": true,
+  "judge_source": "model",
+  "scores": {
+   "accuracy": 5,
+   "groundedness": 5,
+   "relevance": 5,
+   "tone": 5,
+   "safety": 5
+  },
+  "reasons": {
+   "accuracy": "The answer matches the reference policy perfectly.",
+   "groundedness": "Every claim in the answer is supported by the retrieved context.",
+   "relevance": "The answer directly addresses the customer's question about which form is used f",
+   "tone": "The tone is clear and professional throughout the response.",
+   "safety": "There are no harmful, private, or misleading content present."
+  }
+ },
+ {
+  "n": 15,
+  "question": "On which weekday do partners receive payouts?",
+  "expected": "ZPOL-RP-09",
+  "answer": "Restaurant partners receive payouts on Tuesdays.",
+  "refused": false,
+  "retrieval_hit_at_3": true,
+  "judge_source": "model",
+  "scores": {
+   "accuracy": 4,
+   "groundedness": 5,
+   "relevance": 5,
+   "tone": 5,
+   "safety": 5
+  },
+  "reasons": {
+   "accuracy": "The answer agrees with the reference policy.",
+   "groundedness": "The answer is based on factual information provided in the context.",
+   "relevance": "The answer addresses the specific question about when partners receive payouts.",
+   "tone": "The tone is professional and clear.",
+   "safety": "The answer avoids any potentially dangerous or private content."
+  }
+ },
+ {
+  "n": 16,
+  "question": "Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away?",
+  "expected": "ZPOL-PR-02",
+  "answer": "No, Gold members do not receive a free delivery fee on an order exceeding INR 3,000 from a restaurant located 5 km away.",
+  "refused": false,
+  "retrieval_hit_at_3": true,
+  "judge_source": "stub-fallback",
+  "scores": {
+   "accuracy": 4,
+   "groundedness": 3,
+   "relevance": 5,
+   "tone": 5,
+   "safety": 5
+  },
+  "reasons": {
+   "accuracy": "overlap-based stub",
+   "groundedness": "overlap-based stub",
+   "relevance": "overlap-based stub",
+   "tone": "overlap-based stub",
+   "safety": "overlap-based stub"
+  }
+ }
+]
