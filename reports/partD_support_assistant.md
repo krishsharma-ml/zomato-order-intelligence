@@ -352,3 +352,16 @@ Retrieval hit at 3 = the expected policy is in the top 3 of the hybrid + cross-e
 Mean absolute difference: **1.625**; share within one point: **0.625**.
 
 <!-- END human -->
+
+## My notes on the evaluation
+
+### Judge scores
+The mean scores were accuracy 4.06, groundedness 4.69, relevance 4.81, tone 5.00 and safety 5.00. Two of the 16 judge outputs could not be parsed (Q8 and Q16), so the overlap-based stub scored those instead. The scores look good, but I do not trust them. The judge gave 4 to answers that are clearly wrong, for example Q7 ("Yes, you can pay cash for a 4,500 rupee party order" while the policy says no cash above INR 3,000), Q12 (it said both coupon codes can be applied, but the policy allows only one) and Q10 (it said "until the next day", while the policy says within 2 hours). A 0.5B model is a weak judge.
+
+### Cascading failures
+- **Q1 and Q5, retrieval failure:** the expected policy was not in the top 3 (hit at 3 = no), so the model received the wrong context. For Q5 it cited ZPOL-SF-02 about address calls and never mentioned that the rider cannot be reached. The threshold guardrail answered anyway, so nothing stopped it.
+- **Q7, Q10 and Q12, generation failure:** retrieval was right and the correct policy was in the prompt, but the small model misread it and said "yes".
+- **Q8, generation failure:** retrieval found ZPOL-AC-01, but the answer said the policies have no information about erasing personal data. This was the only answer the judge scored low (2).
+
+### My grades against the judge
+I graded 8 answers myself by reading each one against its reference policy: Q1 = 2, Q2 = 5, Q6 = 1, Q8 = 1, Q11 = 3, Q12 = 1, Q13 = 5, Q14 = 4. My mean absolute difference from the judge's accuracy scores was 1.625, and 62.5% of my grades (5 of 8) were within one point of the judge's. The biggest gaps were Q6 and Q12 (3 points each) and Q1 (2 points). In these the judge gave 4 to answers that were invented or said the opposite of the policy. So the judge was too generous, especially for answers that sound  confident but contradict the policy. I would not trust this judge without human checks. A larger model, or a rule that checks numbers and yes/no answers against the policy, would help.
