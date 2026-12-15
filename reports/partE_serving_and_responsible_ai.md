@@ -47,4 +47,4 @@ Then I made a shifted copy of the test set. I added 4 km to every distance and r
 prep_time_min is watched as a data input, but it is not a model feature. promo_used has only two values, so its bin edges collapse into one bin, and its PSI is 0 by definition.
 
 ### Retraining rule
-If any model feature has a PSI above 0.2 in two checks in a row, or the cancel-risk PR-AUC on recent orders drops below twice the
+If any model feature has a PSI above 0.2 in two checks in a row, or the cancel-risk PR-AUC on recent orders drops below twice the positive rate, we retrain the models on fresh data and run the release gates again before releasing them. If the PSI is between 0.1 and 0.2, we only keep watching that feature and look for the cause.
