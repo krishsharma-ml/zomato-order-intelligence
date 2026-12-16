@@ -100,7 +100,7 @@ $env:PYTHONPATH="."
 python scripts/partD_build_index.py
 uvicorn app.main:app --port 8000
 ```
-Open http://127.0.0.1:8000/docs to try the endpoints. With Docker: `docker build -t zomato-api .` then `docker run -p 8000:8000 zomato-api` (the container has no Chroma store, so /support/ask returns the refusal text).
+Open 127.0.0.1:8000/docs to try the endpoints. With Docker: `docker build -t zomato-api .` then `docker run -p 8000:8000 zomato-api` (the container has no Chroma store, so /support/ask returns the refusal text).
 
 ## Repository layout
 
