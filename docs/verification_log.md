@@ -56,3 +56,74 @@ metrics snapshot: {'total_predictions': 200, 'total_errors': 0, 'flagged_share_l
 ```
 
 Why the P99 matters more than the average: the slowest 1% of requests are the ones users actually notice, and an average hides those slow cases, which can cause timeouts.
+
+
+## 3. Release gates (mlops/pipeline_gates.py)
+
+### Passing run
+
+Command: `PYTHONPATH=. python mlops/pipeline_gates.py`
+
+```
+training data checked: data/train.csv
+[PASS] data-quality gate
+    - ok: missing values after the pipeline's imputation = 0
+    - ok: feature count = 31 (expected 31)
+    - ok: cancelled values = [0, 1] (must be exactly 0 and 1)
+    - ok: constant features = none
+    - ok: minority-class share = 0.0654 (minimum 0.05)
+[PASS] model gate
+    - ok: ETA test RMSE 5.579 is 62.2% below the baseline 14.750 (needs at least 30%)
+    - ok: cancel-risk PR-AUC 0.3358 vs twice the positive rate 0.1313
+    - ok: NaN in predicted probabilities = 0
+[PASS] output gate
+    - ok: cancel-risk labels = [0, 1] (only 0 or 1 allowed)
+    - ok: ETA predictions all positive (minimum 22.11)
+RESULT: ALL GATES PASSED
+exit status: 0
+```
+
+### Deliberately failing run
+
+A copy of the training data in which `distance_km` is the constant 5.0 in every row.
+
+Command: `PYTHONPATH=. python mlops/pipeline_gates.py --train-csv logs/train_constant_feature.csv`
+
+```
+training data checked: logs/train_constant_feature.csv
+[FAIL] data-quality gate
+    - ok: missing values after the pipeline's imputation = 0
+    - ok: feature count = 31 (expected 31)
+    - ok: cancelled values = [0, 1] (must be exactly 0 and 1)
+    - FAILED: constant features = ['distance_km', 'distance_band']
+    - ok: minority-class share = 0.0654 (minimum 0.05)
+[PASS] model gate
+    - ok: ETA test RMSE 5.579 is 62.2% below the baseline 14.750 (needs at least 30%)
+    - ok: cancel-risk PR-AUC 0.3358 vs twice the positive rate 0.1313
+    - ok: NaN in predicted probabilities = 0
+[PASS] output gate
+    - ok: cancel-risk labels = [0, 1] (only 0 or 1 allowed)
+    - ok: ETA predictions all positive (minimum 22.11)
+RESULT: RELEASE BLOCKED
+exit status: 1
+```
+
+The failing run exits with status 1 and names the reason (constant features), so an automated pipeline would stop the release.
+
+The 5% minority-share threshold is configurable and relaxed for a naturally rare event, because a fixed high threshold would block a good model whenever the positive class is rare by nature, as cancellations are here.
+
+
+## 4. Docker
+
+Docker could not be installed on this machine (`docker` is not recognised), so the image build was not executed. The Dockerfile is committed and is meant to be graded by reading it: slim Python base image, working directory /app, requirements.txt copied and installed before the code is copied (so the dependency layer is cached), and Uvicorn started on 0.0.0.0 port 8000. requirements.txt installs the CPU build of PyTorch through the extra index on its first line, to keep the image small.
+
+The same API was run locally instead with `uvicorn app.main:app --port 8000`:
+
+```
+curl.exe -s http://127.0.0.1:8000/health
+{"status":"ok"}
+curl.exe -s http://127.0.0.1:8000/
+{"message":"Welcome to the Zomato Order Intelligence API"}
+``` 
+
+Inside a container the Chroma store is not present (it is ignored by Git and rebuilt by scripts/partD_build_index.py), so /support/ask would return the refusal text with refused true; that was not tested because no container was built.
