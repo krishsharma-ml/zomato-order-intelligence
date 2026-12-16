@@ -144,3 +144,14 @@ I have to be careful with this result. Each city has only 25 to 41 real cancella
 
 ### Human oversight
 I set the bands from the Stage 2 cost sweep. Below 0.11 there is no action, and this band holds about 838 of every 1,000 orders. Between 0.11 and 0.44 the customer gets a proactive confirmation message, which applies to about 150 orders per 1,000 and costs about INR 2,251 per 1,000 orders at INR 15 each. From 0.44 up, a person calls the customer. This is only about 12 orders per 1,000, but 57% of them really cancel, so a person's time is used where it helps most. The low band still contains about 29 cancellations per 1,000 orders (roughly 45% of all of them), which is the price of the cost-optimal threshold. The cost of a human call is not given in the brief, so it is not in the table.
+
+
+## Serving summary
+
+API (app/main.py, FastAPI). Endpoints: GET /, GET /health, GET /info, GET /metrics, POST /predict/eta, POST /predict/cancel-risk, POST /support/ask. Request bodies are validated with Pydantic (items at least 1, weather one of clear, rain and heavy_rain, and so on). Both models are loaded once at start-up from models/ and both saved pipelines start with `build_features`, so training and serving use the same code. tests/api_checks.py shows that the API equals the offline pipelines within 1e-9, that an invalid body returns 422, and that an injection attempt is refused (output in docs/verification_log.md).
+
+Logging and metrics.Every prediction writes one JSON line (timestamp, model version, endpoint, prediction, confidence, latency) to logs/predictions.jsonl, which is not committed; no request body or personal data is logged. mlops/monitoring.py keeps a counter (predictions and errors), a gauge (share of the last 100 cancel-risk predictions flagged) and the latency distribution. For 200 simulated requests: P50 11.18 ms, P95 19.51 ms, P99 21.77 ms. The ETA log lines have a null confidence because a regression has no probability.
+
+Release gates. mlops/pipeline_gates.py has a data-quality gate, a model gate and an output gate. A normal run passes (exit status 0); a copy of the training data with a constant distance_km is blocked (exit status 1) with the reason named.
+
+Documentation. docs/model_card_eta.md, docs/model_card_cancel_risk.md and docs/decisions.md (five decision records and a risk register). Run evidence is in docs/verification_log.md.
