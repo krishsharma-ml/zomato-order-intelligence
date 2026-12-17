@@ -137,30 +137,35 @@ mean = 53.9166, s = 14.5575, n = 9568; CI = 53.9166 +/- 1.96 x s/sqrt(n) = [53.6
 Interpretation: if we repeated the sampling many times, about 95% of such intervals would contain the true mean; it does not mean there is a 95% chance this one interval contains it.
 
 
-## My analysis 
+## My analysis
 
-### Cleaning :-
-The raw file had 12,400 rows , out of them 400 were the exact copies and 40 had impossible values which is either 0 items or a negative distance . After removing them I had 11,960 rows. The missing cells went up from 1,200 to 
-1,440 because weather had the text "NA", and I turned that into real missing values and later i split the data before calculating any medians or outlier limits so that the test set stayed unseen.
+### Cleaning
+The raw file had 12,400 rows. 400 of them were exact copies, and 40 had impossible values (0 items or a negative distance). After removing them, 11,960 rows were left.
 
-### Outliers and skew :- 
-124 training orders and 30 test orders were flagged as outliers by order value. I did not delete them because 
-Part C needs these big orders to find anomalies. Order value is very skewed 10.58 and taking the log brings it
-down to 0.67. Delivery time is only a little skewed that is 0.72 and after the log it is almost 0 around -0.09.
+The number of missing cells rose from 1,200 to 1,440. The reason is that weather contained the text "NA", and I changed it into real missing values. I split the data into training and test sets before calculating any medians or outlier limits, so the test set stayed unseen.
+
+### Outliers and skew
+124 training orders and 30 test orders were flagged as outliers by order value. I kept them, because Part C needs these large orders to find anomalies.
+
+Order value is very skewed (10.58), and taking the log brings it down to 0.67. Delivery time is only slightly skewed (0.72), and after the log it is almost zero (-0.09).
 
 ### What affects delivery time
-Distance has the strongest link with delivery time (r = 0.78). Prep time isbnext (0.37) then the restaurant's average prep time (0.33). Weather matters too:- heavy rain orders take about 65 minutes against about 51 in clear
-weather.
+Distance has the strongest link with delivery time (r = 0.78). Prep time comes next (0.37), then the restaurant's average prep time (0.33). Weather matters too: orders in heavy rain take about 65 minutes, against about 51 minutes in clear weather.
 
 ### Test 1: clear vs rain
-I first checked normality with Shapiro-Wilk. Both p-values were far below 0.05 so the data is not normal and so i  used the Mann-Whitney U test instead of a t-test. The p-value was 3.27e-65, much smaller than 0.05 and therefore I reject H0. Rain changes delivery time, so the ETA model needs weather as an input. A Type I error here would mean saying rain matters when it doesn't. A Type II error would mean missing a rain effect that is really there.
+First I checked normality with the Shapiro-Wilk test. Both p-values were far below 0.05, so the data is not normal. That is why I used the Mann-Whitney U test and not a t-test.
+
+The p-value was 3.27e-65, far below 0.05, so I reject H0. Rain changes delivery time, which means the ETA model needs weather as an input.
+
+A Type I error here would mean saying that rain matters when it does not. A Type II error would mean missing a rain effect that is really there.
 
 ### Test 2: cities
-Kruskal-Wallis gave p = 0.559, which is above 0.05, so I fail to reject H0. There is no evidence that delivery time differs between cities, so one ETA model for all five cities is fine.
+The Kruskal-Wallis test gave p = 0.559, which is above 0.05, so I fail to reject H0. There is no evidence that delivery time differs between cities, so one ETA model for all five cities is fine.
 
 ### Test 3: payment mode and cancellation
-The chi-square test gave p = 2.9e-39 so payment mode and cancellation are linked. Cash on delivery stands out: 247 cancelled orders where about 119 were expected. UPI, card and wallet all had fewer cancellations than expected. This doesn't prove COD causes cancellations because COD orders might also be bigger or farther away.
+The chi-square test gave p = 2.9e-39, so payment mode and cancellation are linked. Cash on delivery stands out: it had 247 cancelled orders where about 119 were expected. UPI, card and wallet all had fewer cancellations than expected.
+
+This does not prove that cash on delivery causes cancellations. Those orders could also be bigger or farther away.
 
 ### Test 4: confidence interval
-The average delivery time is 53.92 minutes and the 95% confidence interval is [53.62, 54.21]. This means that if we repeated the sampling many times than about 95% of the intervals we calculated would contain the true average.
-
+The average delivery time is 53.92 minutes, and the 95% confidence interval is [53.62, 54.21]. This means that if we repeated the sampling many times, about 95% of the intervals we calculate would contain the true average.
