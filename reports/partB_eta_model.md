@@ -177,15 +177,18 @@ Five most important features of the random forest by two methods:
 
 
 
-# Ridge, Lasso and ElasticNet
+### Ridge, Lasso and ElasticNet
+
 I tried Ridge, Lasso and ElasticNet. For each one I tested 13 penalty values and picked the best using 5-fold cross-validation. The best values were alpha = 1.0 for Ridge, 0.01 for Lasso, and 0.0032 for ElasticNet (with l1_ratio 0.8). All three gave almost the same error as normal linear regression (CV RMSE about 5.42). This is because the linear model was not overfitting much, so the penalty had little to fix.
 Lasso set 11 of the 31 coefficients to exactly zero. These were: items, hour_sin, rest_rating, rest_freq, the cities Delhi, Mumbai and Pune, cash on delivery, wallet, the Pizza cuisine, and the short distance band. A zero for a category means it is no different from its baseline category. For example, cash on delivery and wallet do not change delivery time compared with card. This matches my Part A test, where the cities also did not differ. Ridge made no coefficient zero, and ElasticNet made 2 of 31 zero.
 Lasso can make a weight exactly zero because its penalty keeps pushing small weights down by a fixed amount until they reach zero. Ridge only shrinks a weight by a share of its size, so the weight gets very small but never exactly zero.
 
-# Random forest and XGBoost
+### Random forest and XGBoost
+
 The random forest had an out-of-bag R2 of 0.8378 and an R2 of 0.8349 on the 20% validation split. These are very close, so the forest is not overfitting. Its CV RMSE was 5.85 and its validation RMSE was 5.81. XGBoost stopped early at iteration 179 (validation RMSE 5.52, CV RMSE 5.55), which means adding more trees after that did not improve the validation score. Neither tree model beat the linear regression (CV RMSE 5.42). I think this is because delivery time here depends mostly in a straight-line way on distance, weather and similar features, so a linear model fits it well. The trees have to approximate those straight lines with steps.
 
-# Feature importance
+### Feature importance
+
 Distance is the top feature in both rankings (impurity importance 0.70, and the error grows by 10.2 minutes of RMSE when it is shuffled). The restaurant's average prep time is second in both. Then comes weather, shown as the weather_clear column because the tree models use full one-hot encoding. Fourth and fifth place swap between rider_load and is_peak. The rankings can disagree because impurity importance is computed on training data and tends to favour features with many split points, while permutation importance shuffles one feature on held-out data and measures how much the error grows. Correlated features can also share importance between them.
 
 <!-- BEGIN tuning -->
@@ -254,18 +257,23 @@ Residual = actual minus predicted.
 
 ## My notes on the final ETA model
 
-# Choosing the model
+### Choosing the model
+
 I chose the final model only by cross-validated RMSE and did not look at the test set. Lasso (alpha = 0.01) had the lowest CV RMSE (5.42). The tuned XGBoost from the randomised search with 25 configurations was slightly worse (5.52). And so the simple linear model won while it is also easy to explain and its file is tiny.
 
-# Result in plain words
+### Result in plain 
+
 On the test set the final model has an RMSE of 5.58 minutes, so a typical estimate is off by about 5.6 minutes. Predicting the average for every order gives 14.75 minutes, so my model is 62.2% better and the 30% target is met. And the R2 is 0.857.
 
-# Does the error grow with distance?
+### Does the error grow with distance?
+
 Yes it does grow . The RMSE is 4.35 minutes for short trips (up to 3 km), 4.95 for medium trips (3 to 6 km) and 
 5.93 for long trips (over 6 km). So the app should show a time range for longer trips, for example "40 to 50 minutes", and not one exact number.
 
-# Limitations
+### Limitations
+
 The model is least reliable for orders where the distance is missing (91 test orders, RMSE 14.17). There the distance had to be filled with the training median and distance is the strongest feature, so those predictions are about as bad as the baseline. The app should either always capture distance or show a wide range when it is missing. Also this data is synthetic, so real-world results could be different.
 
 ## Feature pipeline notes
+
 The restaurant frequency counts which is rest_freq are computed once from the whole training set and stored inside the first step of the saved pipeline, build_features. They use no target values, so computing them once on the whole training set does not leak anything. For the linear models I used drop="first" dummies. The design matrix including the intercept has 32 columns and rank 32, so it is full rank and the coefficients can be interpreted.
