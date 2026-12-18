@@ -54,23 +54,27 @@ Centroids in the first two principal components:
 <!-- END pca -->
 
 
-### My notes on the customer segments
+## My notes on Customer Segmentation Analysis
 
-## Reading the elbow
-I ran K-Means for K = 2 to 7 on the four standardised columns. The WSS goes down every time K goes up, because more groups always fit the data tighter. The biggest drop was from K = 2 to K = 3 (about 2,686). After that the drops were small (89 from 3 to 4, 70 from 4 to 5, then about 40 and 35). So the elbow is at K = 3, and adding more groups gives little extra benefit.
 
-## Why I chose K = 3
-I used both columns of the table. The WSS shows the elbow at K = 3. The Dunn index is 0.334 at K = 3, which is the highest of all the K values (the others are between 0.011 and 0.174), so the groups are well separated from each other. K = 3 gives tight groups and clean separation. For K = 4 and above the Dunn index drops to about 0.01 to 0.03, which means some clusters are now touching each other.
+### Finding the Elbow
 
-## The three segments and my action for each
-1.Frequent promo hunters (620 customers, 34.4%):** they order about 9 times a month and use promos a lot (promo share 0.45). I would send them targeted promo codes and loyalty offers, with a minimum basket value to protect margin.
-2.Late-night big spenders (338 customers, 18.8%):** they have the highest basket (INR 647) and the highest late-night share (0.40). I would promote premium late-night menus and make sure riders and kitchens are available after 10 pm.
-3.Occasional budget buyers (842 customers, 46.8%):** they order only about 3 times a month with a small basket (INR 281) and few promos. I would use a small re-engagement offer to get them to order more often.
+I ran K-Means for K = 2 through 7 across the four standardized features. As expected, the within-cluster sum of squares (WSS) drops with every increase in K because adding more groups forces a tighter fit to the data. The steepest drop happens between K = 2 and K = 3 (roughly 2,686). After that, the improvements level off sharply—dropping by just 89 from 3 to 4, 70 from 4 to 5, and around 40 and 35 after that. That puts the elbow clearly at K = 3, showing that adding more segments brings very little extra value.
 
-# PCA
-The first component explains 53.4% of the variation and the second explains 40.5%, so together they keep 93.9%. I need 3 components to keep 95% of the variance, and the ratios add up to 1. The three segment centroids are far apart on PC1 and PC2, which agrees with the clusters being separate.
+### Why I Chose K = 3
 
-Limitation of PCA: it only finds straight-line combinations of the features, so it cannot capture curved patterns. With only four features, two components still lose 6.1% of the variation, so a 2D picture hides some of the differences between customers.
+Both evaluation metrics point to the same choice. While the WSS elbow sits at K = 3, the Dunn index also peaks here at 0.334—well above every other value we tested (which ranged between 0.011 and 0.174). At K = 4 and higher, the Dunn index falls to roughly 0.01–0.03, meaning the cluster boundaries start overlapping. K = 3 gives us the right balance of tight internal grouping and clean separation between personas.
+
+### Customer Segments and Recommended Actions
+
+1. Frequent promo hunters (620 customers, 34.4%): They order around 9 times a month and rely heavily on discounts (0.45 promo share). I would target them with loyalty perks and promo codes tied to a minimum basket value so we keep them engaged without hurting margins.
+2. Late-night big spenders (338 customers, 18.8%): They bring in the highest average basket (INR 647) and place a large share of their orders late at night (0.40 late-night share). I would feature premium late-night menus for this group and ensure we have enough kitchen and rider coverage after 10 pm.
+3. Occasional budget buyers (842 customers, 46.8%): They order only about 3 times a month with smaller baskets (INR 281) and rarely use promos. I would use small, low-cost re-engagement offers to nudge them toward ordering a bit more frequently.
+
+### PCA Validation and Limitations
+
+The first principal component captures 53.4% of the variance and the second captures 40.5%, preserving 93.9% of the total variation in two dimensions (it takes 3 components to cross the 95% mark, and all ratios sum to 1). Plotting the segments shows the three cluster centroids sitting far apart across PC1 and PC2, which backs up the separation we saw in the Dunn index.
+The main limitation of PCA here is that it only captures straight-line combinations of the features, so it misses any curved relationships in the data. Also, compressing four features into two dimensions still leaves out 6.1% of the variance, meaning a 2D plot hides some finer differences between customers.
 
 <!-- BEGIN recommender -->
 ## Item-based collaborative filtering
@@ -133,7 +137,7 @@ Skewness of order_value_inr on these orders: 10.46. Mean and standard deviation 
 <!-- END contamination -->
 
 
-## My notes on anomaly detection and the recommender
+## My notes on Anomaly Detection and the Recommender
 
 ## Which method I would deploy ?
 I would deploy the z-score rule on order value. In my table it has precision 1.00, recall 1.00 and F1 1.00, which is better than the IQR rule (precision 0.77) and the isolation forest (F1 0.975, and it depends on the contamination setting). The conditions where a z-score fails are present here: order value is strongly skewed  and the skewness is 10.46 . The 120 extreme baskets inflate the mean and standard deviation , std 2,721 instead of 432 without them respectively. It only works because the injected baskets are huge: the cut-off is INR 9,183 and the smallest anomaly is 14,264. Milder anomalies between about 2,000 and 9,000 would be missed, so in real use I would add a robust rule like IQR.
@@ -144,4 +148,4 @@ Contamination is the share of orders I tell the model to flag. When I set it to 
 
 ## Recommender
 
-About 92% of the rating table is empty (sparsity 0.9179), because most users rated only a few restaurants. On the test ratings, the global-mean predictor has an RMSE of 1.1751 and the item-based predictor has 1.0055, so the item-based one is better. Guessing the same average for everyone is weak when each user has so few ratings. The item-based method uses how similar restaurants are, so it can still find what a user likes from only a few ratings. User 3 has only 3 ratings, so all predictions equal that user's mean (4.0). The list is then decided by the tie-break rule, which picks the smaller restaurant id.
+About 92% of the rating table is empty (sparsity 0.9179), because most users rated only a few restaurants. On the test ratings, the global-mean predictor has an RMSE of 1.1751 and the item-based predictor has 1.0055, so the item-based one is better. Guessing the same average for everyone is weak when each user has so few ratings. The item-based method uses how similar restaurants are, so it can still find what a user likes from only a few ratings. User 3 has only 3 ratings, so all predictions equal that user's mean (4.0). The list is then decided by the tie-break rule, which picks the smaller restaurant id.  
