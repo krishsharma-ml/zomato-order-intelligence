@@ -134,24 +134,28 @@ The lower band edge is the cost-optimal threshold 0.11 from the Stage 2 sweep (f
 ## My notes on fairness and human oversight
 
 ### Fairness by city
-At the chosen threshold the model flags 20.6% of orders in Mumbai but only 13.6% in Delhi. That gives a demographic parity difference of 0.070 and an equal-opportunity difference of 0.175 (Delhi catches 48% of its real cancellations and Hyderabad catches 66%). The selection ratio is 0.659, which is below 0.80, so the check flags it.
+The model flags 20.6% of orders in Mumbai but only 13.6% in Delhi. The demographic parity difference is 0.070 and the equal-opportunity difference is 0.175 (Delhi catches 48% of its real cancellations, Hyderabad catches 66%). The selection ratio is 0.659, which is below 0.80, so this check is flagged.
 
-Mumbai also has the most false alarms (false-positive rate 0.181, precision 0.167), so the model asks for many confirmations there that were not needed. I did not look into why.
+Mumbai also has the most false alarms (false-positive rate 0.181, precision 0.167). So many confirmations sent in Mumbai were not needed. I did not find out why.
 
-I have to be careful with this result. Each city has only 25 to 41 real cancellations in the test set, so a few orders can change these rates a lot. The gap may be partly noise. I would collect more data before acting on it.
+I need to be careful with this result. Each city has only 25 to 41 real cancellations in the test set, so a few orders can change these rates a lot. Part of the gap may just be noise. I would collect more data before acting on it.
 
-**Mitigation and trade-off:** one option is to use a separate threshold for each city so that the selection rates are closer. The trade-off is that the total cost goes up, because some cities would use a threshold that is no longer the cheapest one, and with so few cancellations per city the thresholds themselves would be unstable. It also means treating customers in different cities differently, which needs a good reason.
+**Mitigation and trade-off:** I could use a separate threshold for each city so the selection rates get closer. The trade-off is that the total cost goes up, because some cities would no longer use the cheapest threshold. With so few cancellations per city the thresholds would also be unstable. And it means treating customers differently by city, which needs a good reason.
 
 ### Human oversight
-I set the bands from the Stage 2 cost sweep. Below 0.11 there is no action, and this band holds about 838 of every 1,000 orders. Between 0.11 and 0.44 the customer gets a proactive confirmation message, which applies to about 150 orders per 1,000 and costs about INR 2,251 per 1,000 orders at INR 15 each. From 0.44 up, a person calls the customer. This is only about 12 orders per 1,000, but 57% of them really cancel, so a person's time is used where it helps most. The low band still contains about 29 cancellations per 1,000 orders (roughly 45% of all of them), which is the price of the cost-optimal threshold. The cost of a human call is not given in the brief, so it is not in the table.
+I set the bands from the cost sweep in Stage 2.
+- **Below 0.11:** no action. This band holds about 838 of every 1,000 orders.
+- **0.11 to 0.44:** the customer gets a confirmation message. This is about 150 orders per 1,000 and costs about INR 2,251 per 1,000 orders (INR 15 each).
+- **0.44 and above:** a person calls the customer. This is only about 12 orders per 1,000, but 57% of them really cancel, so the person's time is spent where it helps most.
 
+The low band still holds about 29 cancellations per 1,000 orders, which is roughly 45% of all of them. That is the price of using the cost-optimal threshold. The brief gives no cost for a human call, so it is not in my table.
 
 ## Serving summary
 
-API (app/main.py, FastAPI). Endpoints: GET /, GET /health, GET /info, GET /metrics, POST /predict/eta, POST /predict/cancel-risk, POST /support/ask. Request bodies are validated with Pydantic (items at least 1, weather one of clear, rain and heavy_rain, and so on). Both models are loaded once at start-up from models/ and both saved pipelines start with `build_features`, so training and serving use the same code. tests/api_checks.py shows that the API equals the offline pipelines within 1e-9, that an invalid body returns 422, and that an injection attempt is refused (output in docs/verification_log.md).
+**API (app/main.py, FastAPI).** The endpoints are GET /, GET /health, GET /info, GET /metrics, POST /predict/eta, POST /predict/cancel-risk and POST /support/ask. Pydantic checks every request body (for example items must be at least 1 and weather must be clear, rain or heavy_rain). Both models are loaded once when the server starts. Both saved pipelines begin with `build_features`, so training and serving use the same code. tests/api_checks.py shows that the API gives the same answers as the offline pipelines (within 1e-9), that a bad body returns 422, and that an injection attempt is refused. The output is in docs/verification_log.md.
 
-Logging and metrics. Every prediction writes one JSON line (timestamp, model version, endpoint, prediction, confidence, latency) to logs/predictions.jsonl, which is not committed; no request body or personal data is logged. mlops/monitoring.py keeps a counter (predictions and errors), a gauge (share of the last 100 cancel-risk predictions flagged) and the latency distribution. For 200 simulated requests: P50 11.18 ms, P95 19.51 ms, P99 21.77 ms. The ETA log lines have a null confidence because a regression has no probability.
+**Logging and metrics.** Each prediction writes one JSON line to logs/predictions.jsonl, which is not committed. The line has the timestamp, model version, endpoint, prediction, confidence and latency. No request body and no personal data is logged. mlops/monitoring.py keeps a counter (predictions and errors), a gauge (share of the last 100 cancel-risk predictions that were flagged) and the latency distribution. For 200 simulated requests the latency was P50 11.18 ms, P95 19.51 ms and P99 21.77 ms. The ETA log lines have a null confidence, because a regression model has no probability.
 
-Release gates. mlops/pipeline_gates.py has a data-quality gate, a model gate and an output gate. A normal run passes (exit status 0); a copy of the training data with a constant distance_km is blocked (exit status 1) with the reason named.
+**Release gates.** mlops/pipeline_gates.py has three gates: data quality, model, and output. A normal run passes (exit status 0). When I fed it a copy of the training data with a constant distance_km, it blocked the release (exit status 1) and named the reason.
 
-Documentation. docs/model_card_eta.md, docs/model_card_cancel_risk.md and docs/decisions.md (five decision records and a risk register). Run evidence is in docs/verification_log.md.
+**Documentation.** docs/model_card_eta.md, docs/model_card_cancel_risk.md and docs/decisions.md (five decision records and a risk register). The run evidence is in docs/verification_log.md.
