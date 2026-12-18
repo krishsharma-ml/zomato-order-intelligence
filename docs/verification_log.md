@@ -84,6 +84,11 @@ exit status: 0
 ```
 
 ### Deliberately failing run
+Created with (one command, run from the repository root):
+
+```
+python -c "import os, pandas as pd; os.makedirs('logs', exist_ok=True); d=pd.read_csv('data/train.csv'); d['distance_km']=5.0; d.to_csv('logs/train_constant_feature.csv', index=False)"
+```
 
 A copy of the training data in which `distance_km` is the constant 5.0 in every row.
 

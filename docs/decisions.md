@@ -6,7 +6,7 @@
 - **Consequence:** the model cannot beat the noise of real kitchen times, but it is honest in testing and the API does not need prep time in the request.
 
 ## DR-2: Serve the logistic regression for cancellation risk
-- **Context:** the five approaches tied on PR-AUC (0.265 for the logistic regression against 0.264 for XGBoost, about one tenth of a fold standard deviation apart). The neural network scored a PR-AUC of 0.283 against 0.336 and cost INR 5,569 against 5,393 per 1,000 orders.
+- **Context:** the five approaches tied on PR-AUC (0.265 for the logistic regression against 0.264 for XGBoost,  of a fold a gap of 0.0007 against a fold standard deviation of 0.035). The neural network scored a PR-AUC of 0.283 against 0.336 and cost INR 5,569 against 5,393 per 1,000 orders.
 - **Decision:** serve the logistic regression with the cost-based threshold. XGBoost is only used to compute SHAP explanations.
 - **Consequence:** the model is easy to explain, tiny and fast, and the neural network stays a challenger. We give up possible gains from a more complex model.
 

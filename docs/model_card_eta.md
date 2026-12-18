@@ -6,7 +6,7 @@ rider pay, penalties or any decision about a person. Longer trips should be show
 
 ## Model
 Lasso regression (alpha 0.01) in a scikit-learn pipeline whose first step is build_features. File: models/eta_pipeline.joblib.
-Chosen by lowest 5-fold cross-validated RMSE among 23 logged runs (experiments/experiment_log.csv). Never load the file from an untrusted source.
+Chosen by lowest 5-fold cross-validated RMSE among 22 candidate runs (experiments/experiment_log.csv). Never load the file from an untrusted source.
 
 ## Training data
 9,568 training orders (80% of the cleaned orders) from a synthetic generator (seed 2026); no real customers or real Zomato data.
