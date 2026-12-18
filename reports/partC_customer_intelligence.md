@@ -140,13 +140,10 @@ Skewness of order_value_inr on these orders: 10.46. Mean and standard deviation 
 ## My notes on Anomaly Detection and the Recommender
 
 ### Which method I would deploy
-I would deploy the z-score rule on order value. In my table it has precision 1.00, recall 1.00 and F1 1.00, which is better than the IQR rule (precision 0.77) and the isolation forest (F1 0.975, and it depends on the contamination setting).
-A z-score can fail when the data is very skewed or when many extreme values pull up the mean and the standard deviation. Both are true here: the skewness is 10.46, and the 120 extreme baskets raise the standard deviation from 432 to 2,721. It still works because the injected baskets are huge: the cut-off is INR 9,183 and the smallest anomaly is 14,264. Milder anomalies would be missed, so in real use I would add the IQR rule.
+I would deploy the z-score rule on order value. In my table it has precision 1.00 and recall 1.00, better than the IQR rule (precision 0.77) and the isolation forest (F1 0.975, which depends on the contamination setting). A z-score can fail when data is very skewed or when many extreme values inflate the mean and standard deviation. Both are true here: skewness is 10.46, and the 120 extreme baskets raise the standard deviation from 432 to 2,721. It still works because the injected baskets are huge (cut-off INR 9,183, smallest anomaly 14,264). Milder anomalies would be missed, so in real use I would add the IQR rule.
 
 ### Isolation forest: changing the contamination
-
 Contamination is the share of orders I tell the model to flag. When I set it to 0.005, it flagged 60 orders and all of them were real anomalies, but it found only half of them (recall 0.50). When I set it to 0.02, it flagged 240 orders and found all 120 anomalies, but half of the flags were wrong (precision 0.50). At 0.01 it flagged 120 orders and got 0.975 for both precision and recall, because 0.01 is the true share of anomalies here. In real data I would not know the right value, so this setting is a weakness.
 
 ### Recommender
-
 About 92% of the rating table is empty (sparsity 0.9179), because most users rated only a few restaurants. On the test ratings, the global-mean predictor has an RMSE of 1.1751 and the item-based predictor has 1.0055, so the item-based one is better. Guessing the same average for everyone is weak when each user has so few ratings. The item-based method uses how similar restaurants are, so it can still find what a user likes from only a few ratings. User 3 has only 3 ratings, so all predictions equal that user's mean (4.0). The list is then decided by the tie-break rule, which picks the smaller restaurant id.  
