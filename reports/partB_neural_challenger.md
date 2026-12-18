@@ -52,5 +52,6 @@ Both thresholds follow the Stage 2 rule (lowest expected cost): the logistic reg
 
 
 ## Recommendation
-I would serve the logistic regression. On the same test orders it has a higher PR-AUC which is0.336 against 0.283 and a lower cost that is INR 5,393 against 5,569 per 1,000 orders, so the neural network is not better. The logistic regression is also easy to explain: each feature has a weight, so operations can see why an order was flagged, and its probabilities are directly usable with the cost threshold of 0.11. The network's threshold of 0.66 comes from class weighting, so its scores are not real probabilities.
- For operating the cost, logistic regression is a tiny file that predicts in microseconds, while the network needs PyTorch, which makes the service heavier. I would keep the network as a challenger and revisit it if the data grows.
+I would serve the logistic regression. On the same test orders it has a higher PR-AUC which is 0.336 against 0.283 and a lower cost that is INR 5,393 against 5,569 per 1,000 orders, so the neural network is not better. 
+The logistic regression is also easy to explain: each feature has a weight, so operations can see why an order was flagged, and its probabilities are directly usable with the cost threshold of 0.11. The network's threshold of 0.66 comes from class weighting, so its scores are not real probabilities. 
+For operating cost, logistic regression is a tiny file that predicts in microseconds, while the network needs PyTorch, which makes the service heavier. I would keep the network as a challenger and revisit it if the data grows.
