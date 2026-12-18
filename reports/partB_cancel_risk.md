@@ -78,17 +78,23 @@ Precision, recall and F1 were also computed by hand from the confusion-matrix ce
 
 ## My notes on Stage 2 so far
 
-### Why accuracy and ROC-AUC are poor here
-About 6.5% of orders are cancelled, so a model that always says "not cancelled" gets 93.4% accuracy while catching nothing. ROC-AUC is also flattered by the huge number of non-cancelled orders. PR-AUC looks only at how well the rare class is found, and a model with no skill scores about 0.066, so it is the better headline metric.
 
-### Leakage
-When I added refund_issued and delivery_time_min the test ROC-AUC jumped to 0.9977. A cancelled order always gets a refund and the delivery time is only known after delivery, so neither exists at order time. I removed both.
+### Why accuracy and ROC-AUC don't tell the real story
 
-### Default vs class weights
-The default logistic regression has precision 0.667 but recall of only 0.089, so it caught 14 of 157 cancellations. With class weights recall rose to 0.726 (114 caught), but precision fell to 0.164 and there were 583 false alarms. The PR-AUC stayed about the same (0.336 and 0.331), because weighting only changes where the cut-off sits and not how well the orders are ranked.
+Only about 6.5% of orders get cancelled, so a lazy model that guesses "not cancelled" every time still hits 93.4% accuracy—and misses every single cancellation. ROC-AUC has a similar blind spot because the pile of normal orders hides what's happening on the minority side. PR-AUC is a better main score here since it zeroes in on cancellations, where a blind guess sits around 0.066.
 
-### Probability vs class
-The model outputs a probability and the class label comes from comparing it with a threshold which is  0.5 by default. Three real cancellations had probabilities of 0.48, 0.45 and 0.44, so the label said "not cancelled" even though the model was fairly worried about them. Two other orders had probabilities of 0.84 and 0.75 and were correctly flagged. This is why I will pick the threshold by cost and not use 0.5.
+### Data leakage
+
+Throwing in refund_issued and delivery_time_min shot test ROC-AUC up to 0.9977. That's fake signal: cancelled orders always get refunded, and delivery time only exists after the order arrives. Neither is known at checkout, so I dropped both.
+
+### Default model vs. class weights
+
+Out of the box, logistic regression was picky—0.667 precision, but only 0.089 recall (14 out of 157 cancellations caught). Turning on class weights jumped recall to 0.726 (114 caught), at the cost of 0.164 precision and 583 false alarms. PR-AUC barely budged (0.336 vs. 0.331) because weighting mostly shifts where you draw the line rather than making the underlying ranking sharper.
+
+
+### Moving Beyond the Default 0.5 Threshold
+
+The model outputs a cancellation probability, which is converted into a final prediction using a default threshold of 0.5. Inspecting individual cases showed that three actual cancellations received scores of 0.48, 0.45, and 0.44—meaning the model flagged moderate risk, yet they were missed because they fell just under 0.5. By contrast, higher-risk orders at 0.84 and 0.75 were caught. In the next stage, the decision threshold will be tuned using business costs rather than relying on the default 0.5 cutoff.
 
 <!-- BEGIN comparison -->
 ## Five-approach comparison (stratified 5-fold CV on the training set)
@@ -274,14 +280,14 @@ Top three feature contributions per order:
 
 ### My notes on SHAP
 
-# What the global ranking says
+### What the global ranking says
 The five features with the highest mean absolute SHAP value are rider load, order value, distance, cash on delivery and promo use. SHAP values are in log-odds and so a positive value pushes an order towards cancellation. Heavy rain is not in the top five on average because only about 8% of orders have it, but it still matters a lot for those orders.
 
-# Three orders in plain words
+### Three orders in plain words
 1.Highest risk (order 106784, probability 0.97): the delivery is a long way, the customer pays cash on delivery and the rider already has many orders. All three push the risk up, so this order should get a confirmation call.
 2.Near the median (order 101959, probability 0.27): the short distance and non-cash payment lower the risk, but a busy rider pushes it up, so the two roughly balance out.
 3.Lowest risk (order 100533, probability 0.005):a small order value, a free rider and a good restaurant rating all push the risk down, so no action is needed.
 
-# Check
+###  Check
 For each of these orders, the base value plus the sum of the SHAP values equals the raw model margin within 1e-4, so the explanation adds up exactly. The XGBoost model is only used for these explanations. The model that is saved and served is the logistic regression.
 
