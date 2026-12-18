@@ -141,7 +141,6 @@ Skewness of order_value_inr on these orders: 10.46. Mean and standard deviation 
 
 ### Which method I would deploy
 I would deploy the z-score rule on order value. In my table it has precision 1.00, recall 1.00 and F1 1.00, which is better than the IQR rule (precision 0.77) and the isolation forest (F1 0.975, and it depends on the contamination setting).
-
 A z-score can fail when the data is very skewed or when many extreme values pull up the mean and the standard deviation. Both are true here: the skewness is 10.46, and the 120 extreme baskets raise the standard deviation from 432 to 2,721. It still works because the injected baskets are huge: the cut-off is INR 9,183 and the smallest anomaly is 14,264. Milder anomalies would be missed, so in real use I would add the IQR rule.
 
 ### Isolation forest: changing the contamination
